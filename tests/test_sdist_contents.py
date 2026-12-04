@@ -15,6 +15,7 @@ included.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import tomllib
@@ -54,30 +55,17 @@ def _git() -> str:
 
 
 def _git_tracked_top_level() -> set[str]:
-    git = shutil.which("git")
-    if git is None:
-        pytest.skip("git is not installed, so the tracked set cannot be read")
-    toplevel = subprocess.run(  # noqa: S603 - an absolute git path with fixed arguments
-        [git, "rev-parse", "--show-toplevel"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        check=False,
-    )
     # An unpacked sdist has no .git of its own and may sit inside some other
-    # repository, whose tracked set says nothing about this project.
-    if toplevel.returncode != 0 or Path(toplevel.stdout.strip()).resolve() != ROOT:
+    # repository, whose tracked set says nothing about this project. Decided from
+    # the .git entry rather than from git failing: a checkout git refuses to read
+    # (a share it calls "dubious ownership") fails here with git's reason instead
+    # of skipping as if it were no checkout at all.
+    if not (ROOT / ".git").exists():
         pytest.skip("not run from a git checkout of this project")
-    listed = subprocess.run(  # noqa: S603 - an absolute git path with fixed arguments
-        [git, "ls-files", "-z"],
-        cwd=ROOT,
-        capture_output=True,
-        check=True,
-    )
-    paths = [entry for entry in listed.stdout.decode("utf-8").split("\0") if entry]
-    return {path.split("/", 1)[0] for path in paths}
+    toplevel = _git_output(["rev-parse", "--show-toplevel"], ROOT).decode("utf-8", errors="replace").strip()
+    if Path(toplevel).resolve() != ROOT:
+        pytest.skip("not run from a git checkout of this project")
+    return {path.split("/", 1)[0] for path in _git_ls_files(ROOT)}
 
 
 @pytest.mark.os_agnostic
@@ -118,9 +106,49 @@ def test_every_allowlist_entry_exists() -> None:
     assert stale == [], f"listed but absent: {stale}"
 
 
+#: The ``GIT_`` variables that pass configuration rather than point at a repository:
+#: ``git -c`` travels to child processes as GIT_CONFIG_PARAMETERS, and a harness
+#: trusts a share it does not own the same way - bmk's Windows gate sets
+#: ``safe.directory`` through GIT_CONFIG_COUNT/KEY_0/VALUE_0, and without it git
+#: refuses the checkout as "dubious ownership" (exit 128).
+_GIT_CONFIGURATION_CHANNEL = re.compile(r"GIT_CONFIG_(?:COUNT|PARAMETERS|KEY_[0-9]+|VALUE_[0-9]+)")
+
+
 def _without_git_variables() -> dict[str, str]:
-    """This environment minus every ``GIT_`` variable, so a hook's ``GIT_DIR`` cannot redirect a question."""
-    return {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    """This environment minus every ``GIT_`` variable but the configuration channel.
+
+    A hook's ``GIT_DIR`` or ``GIT_INDEX_FILE`` would otherwise answer the question
+    for another repository; every other ``GIT_`` name goes too, so a variable
+    nobody listed cannot do it either.
+    """
+    return {
+        name: value
+        for name, value in os.environ.items()
+        if not name.startswith("GIT_") or _GIT_CONFIGURATION_CHANNEL.fullmatch(name)
+    }
+
+
+def _git_output(arguments: list[str], cwd: Path) -> bytes:
+    """Run git in ``cwd`` and return its stdout, failing with git's own reason when it refuses.
+
+    Args:
+        arguments: What follows ``git`` on the command line.
+        cwd: The directory git runs in.
+
+    Returns:
+        git's standard output.
+    """
+    done = subprocess.run(  # noqa: S603 - an absolute git path with fixed arguments
+        [_git(), *arguments],
+        cwd=cwd,
+        env=_without_git_variables(),
+        capture_output=True,
+        check=False,
+    )
+    if done.returncode != 0:
+        reason = done.stderr.decode("utf-8", errors="replace").strip()
+        pytest.fail(f"git {' '.join(arguments)} in {cwd} exited {done.returncode}: {reason}")
+    return done.stdout
 
 
 def _git_ls_files(root: Path) -> set[str]:
@@ -132,14 +160,8 @@ def _git_ls_files(root: Path) -> set[str]:
     Returns:
         The tracked paths, relative to ``root``.
     """
-    listed = subprocess.run(  # noqa: S603 - an absolute git path with fixed arguments
-        [_git(), "ls-files", "-z"],
-        cwd=root,
-        env=_without_git_variables(),
-        capture_output=True,
-        check=True,
-    )
-    return {entry for entry in listed.stdout.decode("utf-8", errors="replace").split("\0") if entry}
+    listed = _git_output(["ls-files", "-z"], root)
+    return {entry for entry in listed.decode("utf-8", errors="replace").split("\0") if entry}
 
 
 def _hatchling_would_ship(root: Path) -> set[str]:
