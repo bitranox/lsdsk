@@ -20,6 +20,7 @@ from lsdsk.domain.errors import ConfigurationError, UnsupportedPlatformError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from types import ModuleType
     from typing import Any
 
     from click.testing import CliRunner
@@ -62,10 +63,15 @@ def test_an_unsupported_platform_is_still_caught_as_a_configuration_error(monkey
 def test_the_unsupported_platform_path_exits_with_the_configuration_code(
     cli_runner: CliRunner,
     production_factory: Callable[[], Any],
-    monkeypatch: pytest.MonkeyPatch,
+    platform_seen_by: Callable[[ModuleType, str], None],
 ) -> None:
-    """What a caller actually observes: exit 78, and no envelope to mistake for data."""
-    monkeypatch.setattr(snapshot.sys, "platform", "sunos5")
+    """What a caller actually observes: exit 78, and no envelope to mistake for data.
+
+    Only the snapshot module sees the unsupported platform: the whole CLI runs
+    here, and a ``sys.platform`` faked for everything sent a library loaded on
+    the way to the platform check down a POSIX path on a Windows host.
+    """
+    platform_seen_by(snapshot, "sunos5")
 
     result = cli_runner.invoke(cli, ["topology", "--format", "json"], obj=production_factory)
 

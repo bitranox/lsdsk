@@ -29,6 +29,7 @@ from rich_click.rich_help_configuration import force_terminal_default, terminal_
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping
+    from types import ModuleType
 
     from lib_layered_config.domain.config import SourceInfo
 
@@ -394,6 +395,35 @@ def linux_config_home_set_to(monkeypatch: pytest.MonkeyPatch) -> Callable[[str],
         return "XDG_CONFIG_HOME"
 
     return _set
+
+
+class _SysWithPlatform:
+    """The real ``sys`` module, answering ``platform`` with another value and every other name truly."""
+
+    def __init__(self, platform: str) -> None:
+        self.platform = platform
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(sys, name)
+
+
+@pytest.fixture
+def platform_seen_by(monkeypatch: pytest.MonkeyPatch) -> Callable[[ModuleType, str], None]:
+    """Make ONE module read another ``sys.platform`` while every other reader keeps the real one.
+
+    For a test that runs the whole CLI to reach one platform decision. Patching
+    ``sys.platform`` itself reaches every library such a run loads: on a Windows
+    host a faked ``"linux"`` sent lib_layered_config's dotenv loader to
+    ``os.geteuid``, which Windows does not have, and the run died before the
+    decision under test. The module keeps running its own code; only its
+    ``sys`` answers the platform differently.
+    """
+
+    def _seen_by(module: ModuleType, platform: str) -> None:
+        assert getattr(module, "sys", None) is sys, f"{module.__name__} reads no module-level sys to fake"
+        monkeypatch.setattr(module, "sys", _SysWithPlatform(platform))
+
+    return _seen_by
 
 
 def _load_dotenv() -> None:

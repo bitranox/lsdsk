@@ -29,11 +29,13 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 import pytest
 
+from lsdsk.adapters import terminal_streams
 from lsdsk.adapters.cli.commands import scan
 from lsdsk.adapters.cli.exit_codes import ExitCode
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from types import ModuleType
 
     from click.testing import CliRunner
 
@@ -230,10 +232,16 @@ def test_the_tui_refusal_counts_the_streams_it_names(
     cli_runner: CliRunner,
     production_factory: Callable[[], Any],
     monkeypatch: pytest.MonkeyPatch,
+    platform_seen_by: Callable[[ModuleType, str], None],
     platform: str,
     requirement: str,
 ) -> None:
-    """The refusal's quantifier agrees with how many streams this platform asks about."""
+    """The refusal's quantifier agrees with how many streams this platform asks about.
+
+    Only the module that decides which streams the view needs sees the faked
+    platform: this runs the whole CLI, and a ``sys.platform`` faked for
+    everything sent a library loaded on the way down a POSIX path on Windows.
+    """
     from lsdsk.adapters.cli import cli
 
     class RefuseToOpen:
@@ -243,7 +251,7 @@ def test_the_tui_refusal_counts_the_streams_it_names(
     monkeypatch.setattr(sys.stdout, "isatty", lambda: False, raising=False)
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False, raising=False)
     monkeypatch.setattr("lsdsk.adapters.tui.LsdskApp", RefuseToOpen)
-    monkeypatch.setattr(sys, "platform", platform)
+    platform_seen_by(terminal_streams, platform)
 
     result = cli_runner.invoke(cli, ["tui", "--replay", str(FIXTURE)], obj=production_factory)
 
