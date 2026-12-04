@@ -29,7 +29,9 @@ from pathlib import Path
 
 import pytest
 
-SRC = Path(__file__).parent.parent / "src" / "lsdsk"
+# Resolved, because a path compared against it must be spelled the same way: on a
+# mapped Windows drive resolve() turns W:\... into the share's \\server\... form.
+SRC = Path(__file__).resolve().parent.parent / "src" / "lsdsk"
 
 Func = ast.FunctionDef | ast.AsyncFunctionDef
 
@@ -236,7 +238,7 @@ def test_every_docstring_free_method_in_a_carved_file_is_a_protocol_stub() -> No
     """
     import tomllib
 
-    root = Path(__file__).resolve().parent.parent
+    root = SRC.parent.parent
     with (root / "pyproject.toml").open("rb") as handle:
         ignores = tomllib.load(handle)["tool"]["ruff"]["lint"]["per-file-ignores"]
 
