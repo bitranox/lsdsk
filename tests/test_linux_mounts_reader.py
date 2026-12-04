@@ -695,14 +695,18 @@ def test_a_utf8_mountpoint_is_asked_at_its_own_bytes_whatever_the_locale(tmp_pat
     _legacy_mountinfo(tmp_path, directory)
     (tmp_path / "child.py").write_text(_UNDER_AN_ASCII_LOCALE, encoding="utf-8")
     # The C locale with UTF-8 mode off: Python then encodes a str path as ASCII,
-    # which cannot spell the u-umlaut the kernel wrote as two UTF-8 bytes.
+    # which cannot spell the u-umlaut the kernel wrote as two UTF-8 bytes. The child starts from the
+    # caller's environment so it keeps what an interpreter needs to start, and the override keys win
+    # over anything inherited; the child's own assertion proves the ASCII encoding still took.
     environment = {
-        "PATH": os.environ.get("PATH", ""),
+        **os.environ,
         "LC_ALL": "C",
         "PYTHONUTF8": "0",
         "PYTHONCOERCECLOCALE": "0",
         "PYTHONPATH": str(Path(__file__).parent),
     }
+    # An inherited PYTHONIOENCODING would set the child's stdout apart from the locale under test.
+    environment.pop("PYTHONIOENCODING", None)
 
     done = subprocess.run(
         [sys.executable, "child.py"],
