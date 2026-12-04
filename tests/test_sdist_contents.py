@@ -106,7 +106,9 @@ def test_every_allowlist_entry_exists() -> None:
     assert stale == [], f"listed but absent: {stale}"
 
 
-#: The ``GIT_`` variables that pass configuration rather than point at a repository:
+#: The only ``GIT_`` variables kept, an allowlist rather than a list of the ones to
+#: drop, so a variable git adds later is dropped until somebody decides otherwise.
+#: They pass configuration rather than point at a repository:
 #: ``git -c`` travels to child processes as GIT_CONFIG_PARAMETERS, and a harness
 #: trusts a share it does not own the same way - bmk's Windows gate sets
 #: ``safe.directory`` through GIT_CONFIG_COUNT/KEY_0/VALUE_0, and without it git
@@ -126,6 +128,23 @@ def _without_git_variables() -> dict[str, str]:
         for name, value in os.environ.items()
         if not name.startswith("GIT_") or _GIT_CONFIGURATION_CHANNEL.fullmatch(name)
     }
+
+
+@pytest.mark.os_agnostic
+def test_the_git_environment_drops_what_points_at_a_repository_and_keeps_the_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A hook's repository variables cannot redirect a question; a harness's trust still reaches git."""
+    stripped = ("GIT_DIR", "GIT_INDEX_FILE", "GIT_CONFIG", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_KEY_0X")
+    kept = ("GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0", "GIT_CONFIG_PARAMETERS")
+    for name in (*stripped, *kept, "LSDSK_PLANTED_CONTROL"):
+        monkeypatch.setenv(name, "planted")
+
+    environment = _without_git_variables()
+
+    assert sorted(name for name in stripped if name in environment) == [], "a repository-pointing variable survived"
+    assert sorted(name for name in kept if name not in environment) == [], "the configuration channel was dropped"
+    assert environment["LSDSK_PLANTED_CONTROL"] == "planted", "the control: the environment was read"
 
 
 def _git_output(arguments: list[str], cwd: Path) -> bytes:
