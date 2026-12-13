@@ -5,6 +5,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [1.16.11] - 2026-12-13
+
 ### Changed
 
 - `--set` values are read with pydantic-core instead of orjson, through one reader the override
