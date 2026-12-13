@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 @pytest.mark.os_agnostic
 def test_an_integer_too_big_for_a_float_to_hold_is_kept_as_typed() -> None:
-    """``orjson`` turned 99999999999999999999999 into the float 1e+23, which no reader typed."""
+    """A float holds 99999999999999999999999 as 1e+23, which no reader typed."""
     value = coerce_value("99999999999999999999999")
 
     assert value == 99999999999999999999999
@@ -27,7 +27,7 @@ def test_an_integer_too_big_for_a_float_to_hold_is_kept_as_typed() -> None:
 
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize(("typed", "expected"), [("1e3", 1000.0), ("2.5", 2.5), ("42", 42), ("-7", -7)])
-def test_the_numbers_orjson_already_reads_faithfully_are_unchanged(typed: str, expected: float) -> None:
+def test_the_numbers_a_float_reads_faithfully_are_unchanged(typed: str, expected: float) -> None:
     """The control: only an integer the float path distorts is read another way."""
     assert coerce_value(typed) == expected
 

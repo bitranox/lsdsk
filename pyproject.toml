@@ -7,18 +7,19 @@ requires-python = ">=3.11"
 dependencies = [
     "rich-click>=1.9.9",
     "lib_cli_exit_tools>=2.5.0",
-    "lib_log_rich>=8.2.2",
-    "lib_layered_config>=9.0.4",
+    "lib_log_rich>=8.3.1",
+    "lib_layered_config>=9.1.1",
     "pydantic>=2.14.4",
-    "orjson>=3.13.0",
+    "pydantic-core",  # --set values as JSON (adapters/setting_value.py); ships with pydantic
     "rich>=15.0.0",
     "textual>=8.2.8",
     # The interactive view relaunches itself elevated through ps.elevate - UAC on Windows,
     # sudo on Linux and macOS (adapters/hw/elevation.py, the one module that names it),
     # and adapters/shortcut/windows.py writes the Windows .lnk with ps.new_shortcut.
     # 1.11.0 is the floor: from it a .lnk refused for lack of rights raises NativeAccessDeniedError,
-    # a PermissionError, so install-shortcut exits 13 for it (1.9.0 added run-as-Administrator).
-    "pwshpy>=1.14.0",
+    # a PermissionError, so install-shortcut exits 13 for it (1.9.0 added run-as-Administrator);
+    # 1.17.0 drops orjson.
+    "pwshpy>=1.17.0",
     "click>=8.5.1", # Imported directly (adapters/cli/main.py, exit_codes.py), not only through rich-click.
     "pydantic-core>=2.50.5", # Imported directly (validation.py, cli/envelope.py, history/store.py); pydantic pins its version.
     "python-dotenv>=1.2.4", # adapters/logging/setup.py reads the LOG_* lines of a .env itself.

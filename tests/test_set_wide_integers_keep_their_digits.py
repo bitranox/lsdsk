@@ -11,7 +11,7 @@ WIDE = "99999999999999999999999"
 
 @pytest.mark.parametrize("typed", [f" {WIDE}", f"{WIDE} ", f"\t{WIDE}\n"])
 def test_a_wide_integer_with_blanks_around_it_is_still_read_exactly(typed: str) -> None:
-    """``orjson`` skips the blanks and reads 1e+23, so the digits were lost the way an unpadded value's once were."""
+    """The reader skips the blanks around a number; the digits must survive them as well."""
     value = coerce_value(typed)
 
     assert value == int(WIDE)

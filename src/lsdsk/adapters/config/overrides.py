@@ -6,10 +6,10 @@ from collections.abc import Iterator, Mapping, Sequence
 from enum import StrEnum
 from typing import TYPE_CHECKING, Final, cast
 
-import orjson
 from lib_layered_config import Config
 from pydantic import BaseModel, ConfigDict
 
+from ..setting_value import TOO_DEEP, read_setting_value
 from .known_keys import nearest_known_key, nearest_owned_section, unknown_owned_key
 
 if TYPE_CHECKING:
@@ -112,24 +112,24 @@ def parse_override(raw: str) -> ConfigOverride:
     if not all(key_parts):
         raise ValueError(f"Invalid override {raw!r}: key path contains empty component")
 
-    value = coerce_value(value_str)
+    value = read_setting_value(value_str)
     # Counted from the top of the configuration, as the library counts a file's or
     # a variable's nesting: the section and every key in the path are levels too.
-    if 1 + len(key_parts) + _nesting(value) > MAX_OVERRIDE_DEPTH:
+    if value is TOO_DEEP or 1 + len(key_parts) + _nesting(value) > MAX_OVERRIDE_DEPTH:
         # The key alone is quoted: the value is the part that is too large to repeat.
         msg = (
             f"Invalid override for {path_part!r}: its value nests deeper than "
             f"the {MAX_OVERRIDE_DEPTH} levels a configuration may have"
         )
         raise ValueError(msg)
-    return ConfigOverride(section=section, key_path=key_parts, value=value)
+    return ConfigOverride(section=section, key_path=key_parts, value=cast("CoercedValue", value))
 
 
 #: The deepest a ``--set`` may nest, section and key path included.
 #:
 #: The file and environment layers are already held to this by lib_layered_config,
 #: which refuses anything deeper as a configuration error. A ``--set`` value was
-#: held to nothing: orjson parses 900 levels happily and the merge then exhausted
+#: held to nothing: a JSON reader parses hundreds of levels and the merge then exhausted
 #: the interpreter's stack, ending every command - whichever section it named -
 #: with a ``RecursionError`` and the code that means this tool broke.
 #:
@@ -170,8 +170,9 @@ def _nesting(value: object) -> int:
 def coerce_value(raw: str) -> CoercedValue:
     """Coerce a raw string value using JSON parsing with string fallback.
 
-    Attempts ``orjson.loads`` first (handling booleans, numbers, null, arrays,
-    objects). Falls back to the raw string if JSON parsing fails.
+    Reads it as :func:`lsdsk.adapters.setting_value.read_setting_value` does (booleans,
+    numbers, null, arrays, objects); the raw string where that is not JSON, and also where
+    it nests past what the JSON reader parses, which :func:`parse_override` refuses.
 
     Args:
         raw: Raw value string from CLI.
@@ -195,49 +196,8 @@ def coerce_value(raw: str) -> CoercedValue:
         >>> coerce_value("")
         ''
     """
-    if raw == "":
-        return ""
-    try:
-        parsed: CoercedValue = orjson.loads(raw)
-    except (orjson.JSONDecodeError, ValueError):
-        return raw
-    return _exact_integer(raw, parsed)
-
-
-def _exact_integer(raw: str, parsed: CoercedValue) -> CoercedValue:
-    """The integer `raw` spells, where the JSON reader turned it into a float.
-
-    ``orjson`` holds 64 bits and reads a longer integer as a float, so the value
-    came back as ``1e+23`` for ``99999999999999999999999``. Nothing downstream can
-    tell that from a float somebody typed, and the warning for a refused value
-    then quoted a number nobody wrote. Python's integers are exact, so the typed
-    digits are kept.
-
-    Args:
-        raw: The text as typed.
-        parsed: What ``orjson`` made of it.
-
-    Returns:
-        The exact integer when `raw` is an integer literal that became a float,
-        otherwise `parsed`. ``orjson`` refuses an integer past 308 digits before this
-        is reached, far under the 4300 digits at which ``int`` would refuse, so
-        ``int(raw)`` cannot fail here.
-
-    Example:
-        >>> _exact_integer("99999999999999999999999", 1e23)
-        99999999999999999999999
-        >>> _exact_integer("2.5", 2.5)
-        2.5
-    """
-    # Stripped because the JSON reader skips blanks around a number, so a padded
-    # literal became the same distorted float the unpadded one does.
-    digits = raw.strip()
-    # No ASCII test beside isdigit(): a float only comes back for text the JSON
-    # reader accepted, and it accepts ASCII digits alone, so a non-ASCII digit
-    # string never reaches this line as a float.
-    if not isinstance(parsed, float) or not digits.lstrip("-").isdigit():
-        return parsed
-    return int(digits)
+    value = read_setting_value(raw)
+    return raw if value is TOO_DEEP else cast("CoercedValue", value)
 
 
 def _nest_override(target: dict[str, dict[str, object]], override: ConfigOverride) -> None:

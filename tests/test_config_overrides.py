@@ -223,7 +223,7 @@ def test_parse_override_unicode_value() -> None:
 
 @pytest.mark.os_agnostic
 def test_parse_override_value_with_newline_json() -> None:
-    """JSON string with escaped newline is parsed by orjson as a real newline."""
+    """JSON string with escaped newline is parsed as JSON into a real newline."""
     result = parse_override('s.key="line1\\nline2"')
 
     assert result.value == "line1\nline2"
@@ -480,18 +480,18 @@ def test_lsdsk_config_credits_a_value_nobody_overrode_to_the_file_it_came_from(
     assert _layer_reported_for(result.output, "piped_width") == "defaults", result.output
 
 
-@pytest.mark.parametrize("digits", [25, 308])
+@pytest.mark.parametrize("digits", [25, 308, 309, 4300])
 def test_an_integer_longer_than_64_bits_is_kept_exact_up_to_the_json_readers_limit(digits: int) -> None:
-    """Up to 308 digits orjson reads a float, and the typed digits are what is kept."""
+    """Up to the reader's 4300 digits the typed digits are what is kept, never a float."""
     raw = "9" * digits
 
     assert coerce_value(raw) == int(raw)
     assert coerce_value("-" + raw) == -int(raw)
 
 
-@pytest.mark.parametrize("digits", [309, 4301, 5000])
+@pytest.mark.parametrize("digits", [4301, 5000])
 def test_an_integer_past_the_json_readers_limit_stays_the_text_typed(digits: int) -> None:
-    """The reader refuses it, so ``int()`` never meets a 4300-digit input and no branch is needed for it."""
+    """The reader refuses an integer past 4300 digits, Python's own conversion limit."""
     raw = "9" * digits
 
     assert coerce_value(raw) == raw

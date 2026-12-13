@@ -928,11 +928,13 @@ def test_a_history_store_that_names_one_key_twice_is_refused(tmp_path: Path) -> 
 #: The one module allowed to turn a file from outside this tool into JSON.
 _JSON_PARSE_HOME = "textfile.py"
 
-#: The calls that parse a whole document. `orjson.loads` in the config
-#: overrides is deliberately not here: it parses one value the user typed on
-#: the command line, not a document read from a file, so a key repeated in it
-#: substitutes the caller's own text and there is no second party to mislead.
+#: The calls that parse a whole document.
 _DOCUMENT_PARSERS = ("loads", "load", "model_validate_json")
+
+#: Modules whose ``pydantic_core.from_json`` parses no file: setting_value.py reads one
+#: value the user typed on the command line, so a key repeated in it substitutes the
+#: caller's own text and there is no second party to mislead.
+_TYPED_VALUE_PARSERS = ("setting_value.py",)
 
 
 def _document_parse_sites() -> list[str]:
@@ -946,10 +948,15 @@ def _document_parse_sites() -> list[str]:
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
                 continue
-            if node.func.attr != "model_validate_json" and not (
-                node.func.attr in _DOCUMENT_PARSERS
-                and isinstance(node.func.value, ast.Name)
-                and node.func.value.id == "json"
+            from_json = node.func.attr == "from_json" and module.name not in _TYPED_VALUE_PARSERS
+            if (
+                node.func.attr != "model_validate_json"
+                and not from_json
+                and not (
+                    node.func.attr in _DOCUMENT_PARSERS
+                    and isinstance(node.func.value, ast.Name)
+                    and node.func.value.id == "json"
+                )
             ):
                 continue
             found.append(f"{module.relative_to(source_root)}:{node.lineno} {node.func.attr}")

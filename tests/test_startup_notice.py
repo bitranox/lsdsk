@@ -343,6 +343,10 @@ _SETTINGS_TO_TRY = [
     "lib_log_rich.x=" + "[" * 93 + "]" * 93,
     "lib_log_rich.x=" + "[" * 94 + "]" * 94,
     "lib_log_rich.x=[[[",
+    "lib_log_rich.x=" + "[" * 300 + "]" * 300,
+    "lib_log_rich.x=1e400",
+    "lib_log_rich.x=99999999999999999999999",
+    "lib_log_rich.x=a" + chr(0xDCFF) + "b",
 ]
 
 

@@ -145,6 +145,7 @@ module exists that is not listed here, or a listed path does not exist.
 ### Adapters - shared
 
 - `src/lsdsk/adapters/atomicfile.py` - Replacing a file this tool owns, so that a failed write leaves the old one intact.
+- `src/lsdsk/adapters/setting_value.py` - Reading a `--set` value as JSON, the one reading the override parser and the startup line share.
 - `src/lsdsk/adapters/startup_notice.py` - The "Scanning Drives ..." line an interactive start shows until the view takes the screen.
 - `src/lsdsk/adapters/terminal_streams.py` - Which standard streams the interactive view needs, and which of them is not a terminal.
 - `src/lsdsk/adapters/textfile.py` - Reading a JSON file that came from somewhere else, without trusting its size.

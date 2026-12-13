@@ -5,6 +5,18 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Changed
+
+- `--set` values are read with pydantic-core instead of orjson, through one reader the override
+  parser and the start line share. An integer keeps its typed digits up to 4300 digits (before,
+  309 digits and more stayed text), also inside a list, where a wide integer used to become a
+  float. A value nested deeper than 1024 levels is refused as too deep, as a shallower one
+  already was, instead of being taken as text. `NaN`, `Infinity`, a number too large to be
+  finite and a byte that is not valid UTF-8 stay the text given, as before.
+- Runtime floors raised: `lib_log_rich>=8.3.1`, `lib_layered_config>=9.1.1` and `pwshpy>=1.17.0`,
+  the releases without orjson (`lib_layered_config` 9.1.1 also keeps an environment value holding
+  a byte that is not valid UTF-8 as text).
+
 ## [1.16.10] - 2026-11-18
 
 ### Changed

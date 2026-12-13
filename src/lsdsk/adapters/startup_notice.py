@@ -61,13 +61,13 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, cast
 
-import orjson
 from lib_layered_config import is_valid_profile_name
 from rich.console import Console
 from rich.live import Live
 from rich.spinner import Spinner
 from rich.text import Text
 
+from .setting_value import TOO_DEEP, read_setting_value
 from .terminal_streams import drawing_stream, streams_that_are_not_terminals
 
 if TYPE_CHECKING:
@@ -265,16 +265,6 @@ def _names_a_density(value: str) -> bool:
     return value.casefold() in {density.casefold() for density in TREE_DENSITIES}
 
 
-def _parsed_setting_value(text: str) -> object:
-    """A ``--set`` value as the override parser reads it: JSON where it is JSON, the text otherwise."""
-    if text == "":
-        return text
-    try:
-        return cast("object", orjson.loads(text))
-    except ValueError:  # orjson.JSONDecodeError is one
-        return text
-
-
 def _nesting(value: object) -> int:
     """How many levels of tables and lists `value` holds, walked without recursion as the override parser walks it.
 
@@ -309,7 +299,10 @@ def _setting_path(raw: str) -> tuple[str, ...] | None:
     if not equals or "." not in path:
         return None
     parts = tuple(path.split("."))
-    if not all(parts) or len(parts) + _nesting(_parsed_setting_value(value)) > _MAX_SETTING_DEPTH:
+    if not all(parts):
+        return None
+    parsed = read_setting_value(value)
+    if parsed is TOO_DEEP or len(parts) + _nesting(parsed) > _MAX_SETTING_DEPTH:
         return None
     return parts
 
