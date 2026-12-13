@@ -62,7 +62,7 @@ dev = [
   "pytest-cov>=7.1.0",
   "pytest-xdist>=3.8.0",
   "pytest-asyncio>=1.5.0",
-  "hypothesis>=6.170.22",
+  "hypothesis>=6.170.29",
   "ruff>=0.17.6",
   "pyright[nodejs]>=1.1.414",
   "bandit>=1.9.4",
@@ -83,7 +83,7 @@ dev = [
   "pip-audit>=2.10.1",
   "import-linter>=2.17",
   "rtoml>=0.14.0",
-  "httpx2>=2.16.2",
+  "httpx2>=2.18.0",
   # Transitive CVE pins
   "click>=8.5.1",                # CVE-2026-7246
   "jaraco-context>=6.1.2",       # CVE-2025-23949
@@ -91,9 +91,9 @@ dev = [
   "wheel>=0.48.0",               # CVE-2025-24049
   "pynacl>=1.6.2",               # CVE-2025-69277
   "urllib3>=2.8.0",              # CVE-2025-66471, CVE-2025-66418
-  "virtualenv>=21.15.13",        # CVE-2025-22702
+  "virtualenv>=21.16.0",        # CVE-2025-22702
   "certifi>=2026.11.20",         # GHSA-6q48-6c7w-9gw2, via requests (pip-audit, twine)
-  "filelock>=4.3.1",             # CVE-2026-112906, CVE-2026-112940, CVE-2026-112914, via virtualenv
+  "filelock>=4.3.3",             # CVE-2026-112906, CVE-2026-112940, CVE-2026-112914, via virtualenv
 ]
 
 [project.scripts]

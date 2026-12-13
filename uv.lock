@@ -1137,10 +1137,10 @@ requires-dist = [
     { name = "certifi", marker = "extra == 'dev'", specifier = ">=2026.11.20" },
     { name = "click", specifier = ">=8.5.1" },
     { name = "click", marker = "extra == 'dev'", specifier = ">=8.5.1" },
-    { name = "filelock", marker = "extra == 'dev'", specifier = ">=4.3.1" },
+    { name = "filelock", marker = "extra == 'dev'", specifier = ">=4.3.3" },
     { name = "hatchling", marker = "extra == 'dev'", specifier = ">=1.33.0" },
-    { name = "httpx2", marker = "extra == 'dev'", specifier = ">=2.16.2" },
-    { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.170.22" },
+    { name = "httpx2", marker = "extra == 'dev'", specifier = ">=2.18.0" },
+    { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.170.29" },
     { name = "import-linter", marker = "extra == 'dev'", specifier = ">=2.17" },
     { name = "jaraco-context", marker = "extra == 'dev'", specifier = ">=6.1.2" },
     { name = "lib-cli-exit-tools", specifier = ">=2.5.0" },
@@ -1167,7 +1167,7 @@ requires-dist = [
     { name = "tomlkit", specifier = ">=0.15.3" },
     { name = "twine", marker = "extra == 'dev'", specifier = ">=7.0.0" },
     { name = "urllib3", marker = "extra == 'dev'", specifier = ">=2.8.0" },
-    { name = "virtualenv", marker = "extra == 'dev'", specifier = ">=21.15.13" },
+    { name = "virtualenv", marker = "extra == 'dev'", specifier = ">=21.16.0" },
     { name = "wheel", marker = "extra == 'dev'", specifier = ">=0.48.0" },
 ]
 provides-extras = ["dev"]
