@@ -21,6 +21,11 @@ if TYPE_CHECKING:
 # Ensure subprocess can find the package even without editable install.
 _SRC_DIR = str(Path(__file__).resolve().parents[1] / "src")
 
+# A guard against a hang, not a speed limit. The child imports the whole package, which on Windows
+# takes seconds even on an idle machine, more from a network share, and several times that while
+# other test runs share the CPU.
+_CHILD_TIMEOUT_S = 120
+
 
 def _subprocess_env() -> dict[str, str]:
     """Build env dict with src/ on PYTHONPATH for subprocess tests."""
@@ -133,7 +138,7 @@ def test_module_entry_subprocess_help() -> None:
     result = subprocess.run(
         [sys.executable, "-m", "lsdsk", "--help"],
         capture_output=True,
-        timeout=30,
+        timeout=_CHILD_TIMEOUT_S,
         check=False,
         encoding="utf-8",
         errors="replace",
@@ -150,7 +155,7 @@ def test_module_entry_subprocess_version() -> None:
     result = subprocess.run(
         [sys.executable, "-m", "lsdsk", "--version"],
         capture_output=True,
-        timeout=30,
+        timeout=_CHILD_TIMEOUT_S,
         check=False,
         encoding="utf-8",
         errors="replace",
