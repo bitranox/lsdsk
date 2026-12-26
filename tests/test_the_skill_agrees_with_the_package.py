@@ -19,6 +19,7 @@ import enum
 import importlib
 import pkgutil
 import re
+import shlex
 from pathlib import Path
 
 import pytest
@@ -287,3 +288,31 @@ def test_the_skill_names_exactly_the_bus_and_kind_values_a_disk_can_carry() -> N
     buses, kinds = (set(re.findall(r"`([a-z]+)`", group)) for group in sentence.groups())
     assert buses == {bus.value for bus in BusType}, f"the skill names buses {sorted(buses)}"
     assert kinds == {kind.value for kind in DiskKind}, f"the skill names kinds {sorted(kinds)}"
+
+
+@pytest.mark.os_agnostic
+def test_the_skill_installs_and_runs_lsdsk_with_the_options_the_shortcut_uses() -> None:
+    """The install line and the run-once line carry the launch options the package itself uses.
+
+    Without the Python pin uv takes an older Python on the machine and an old release with it,
+    silently, so a shell line that starts lsdsk through a shorter `uvx` or `uv tool install` fails.
+    """
+    from lsdsk.domain.shortcut import uvx_launch_args
+
+    blocks = re.findall(r"^```bash\n(.*?)^```", SKILL.read_text(encoding="utf-8"), re.DOTALL | re.MULTILINE)
+    lines = [line for block in blocks for line in block.splitlines()]
+    run_once = list(uvx_launch_args("uvx"))
+    options = run_once[1:-1]
+    installs = [shlex.split(line, comments=True) for line in lines if line.startswith("uv tool install")]
+    runs = [shlex.split(line, comments=True) for line in lines if re.match(r"(sudo .*)?uvx\b", line)]
+
+    assert len(installs) == 1, f"expected one install line, found {len(installs)}"
+    assert [word for word in installs[0] if word != "--compile-bytecode"] == [
+        "uv",
+        "tool",
+        "install",
+        *options,
+        "lsdsk",
+    ]
+    assert "--compile-bytecode" in installs[0]
+    assert runs == [[*run_once, "report"]], f"a line starts lsdsk through another uvx call: {runs}"

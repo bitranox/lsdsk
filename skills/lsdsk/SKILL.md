@@ -72,29 +72,95 @@ Bare `lsdsk` takes no `--format`: it is a group rather than a command. For a
 structured capture of everything, use `lsdsk snapshot -o file.json`; for one
 section's envelope, `lsdsk <section> --format json`.
 
+## Install it, or run it once without installing
+
+Every example below is written as plain `lsdsk ...`, which needs an installed lsdsk. Check with
+`lsdsk --version` first. The lines here need uv; where `uv` is not found, install it as
+https://github.com/bitranox/lsdsk/blob/main/INSTALL.md says. The lines that start with `uv` or `uvx`
+work unchanged in a Linux or macOS shell and in PowerShell.
+
+**Install.** Not found, and the user wants to keep it:
+
+```bash
+uv tool install --managed-python --python 3.15 --compile-bytecode --exclude-newer "7 days" --exclude-newer-package "lsdsk=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" --exclude-newer-package "pwshpy=false" --exclude-newer-package "fake-winreg=false" --exclude-newer-package "lib-registry=false" lsdsk
+```
+
+Never shorten it to `uv tool install lsdsk`:
+
+- `--managed-python --python 3.15`: lsdsk needs Python 3.15, and this makes uv bring its own.
+  Without it, uv can pick an older Python on the machine and install an old lsdsk release without
+  saying so.
+- `--compile-bytecode`: a later run as root then leaves no root-owned files in the installation,
+  which would make the next upgrade fail with "Permission denied".
+- `--exclude-newer "7 days"`: skips third-party releases younger than a week, against a hijacked
+  package. The `--exclude-newer-package` entries exempt lsdsk and its author's own packages.
+
+If the shell does not find `lsdsk` afterwards, run `uv tool update-shell` and open a new terminal.
+
+**Run once.** The user wants no install:
+
+```bash
+uvx --managed-python --python 3.15 --exclude-newer "7 days" --exclude-newer-package "lsdsk=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" --exclude-newer-package "pwshpy=false" --exclude-newer-package "fake-winreg=false" --exclude-newer-package "lib-registry=false" lsdsk@latest report
+```
+
+This adds no `lsdsk` command; uv keeps the download in its cache. For any other example in this
+skill, replace the word `lsdsk` with this whole line up to and including `lsdsk@latest`, so
+`lsdsk health --replay m.json` ends in `lsdsk@latest health --replay m.json`. A plain `uvx lsdsk` can
+run an old release without saying so, for the same reason as above.
+
+**An old release.** An option or a command this skill names that `lsdsk` does not know is the usual
+sign. Compare `lsdsk --version` with the newest release on PyPI:
+
+```bash
+curl -s https://pypi.org/pypi/lsdsk/json | grep -o '"version":"[^"]*"' | head -n 1
+```
+
+```powershell
+(irm https://pypi.org/pypi/lsdsk/json).info.version
+```
+
+The same number means it is current: change nothing. Otherwise run `uv tool upgrade lsdsk` and check
+`lsdsk --version` again. If it is still the old number, "Nothing to upgrade" included, the
+installation sits on an older Python, which an upgrade never changes: run the install line above, it
+replaces the installation. An upgrade that fails with "Permission denied" has root-owned files in
+it; the "Update" section of the page linked above has the repair. Where the user wants no install
+changed, use the run-once line instead.
+
+**As root**, for what needs it (see "Five things need root or Administrator" below):
+
+```bash
+sudo "$(command -v lsdsk)" report
+```
+
+Any other command takes the place of `report`. A plain `sudo lsdsk` often fails, because sudo does
+not search the directory uv installs to. For root's crontab or a systemd unit, write the full path
+`command -v lsdsk` prints. Without an install, put `sudo -H "$(command -v uvx)"` in place of `uvx`
+at the start of the run-once line; root then downloads its own copy. On Windows, run the installed
+`lsdsk` or the run-once line in a terminal opened as Administrator.
+
 ## Running it
 
 ```bash
-uvx lsdsk                     # at a terminal the interactive view, elsewhere the page
-uvx lsdsk report              # everything on one page, by name. Start here
-uvx lsdsk topology            # the problem summary and the PCI fabric, storage-only by default
-uvx lsdsk findings            # every finding, with reasoning and a remedy
-uvx lsdsk health              # wear, temperature, hours, error counters
-uvx lsdsk smart               # every disk's SMART attributes against its thresholds
-uvx lsdsk controllers         # controllers, PCIe placement, free ports
-uvx lsdsk slots               # every PCIe port: what holds it, what is free
-uvx lsdsk disks               # one row per disk
-uvx lsdsk trend               # what each error counter is DOING, not just its total
-uvx lsdsk filesystems         # how full each filesystem, ZFS pool or Windows volume on an inventoried disk is, and how scattered its free space is; inodes where the table is fixed
-uvx lsdsk record              # store one reading, print nothing, for a timer
-uvx lsdsk tui                 # the same nine views, interactive (1-9 or f1-f9, left/right, r or f10 rescans, q or escape quits)
-uvx lsdsk snapshot -o m.json  # capture the raw reading
-uvx lsdsk info                # version, homepage and the shell command name
-uvx lsdsk config              # show effective configuration (--section thresholds for one)
-uvx lsdsk config-deploy --target user   # write ~/.config/lsdsk so it can be edited (app|host need root)
-uvx lsdsk config-generate-examples --destination DIR   # scaffold examples
-uvx lsdsk install-shortcut    # a desktop shortcut that launches lsdsk; --install-uv installs uv first if it is missing
-uvx lsdsk --replay m.json     # render a capture from any machine
+lsdsk                     # at a terminal the interactive view, elsewhere the page
+lsdsk report              # everything on one page, by name. Start here
+lsdsk topology            # the problem summary and the PCI fabric, storage-only by default
+lsdsk findings            # every finding, with reasoning and a remedy
+lsdsk health              # wear, temperature, hours, error counters
+lsdsk smart               # every disk's SMART attributes against its thresholds
+lsdsk controllers         # controllers, PCIe placement, free ports
+lsdsk slots               # every PCIe port: what holds it, what is free
+lsdsk disks               # one row per disk
+lsdsk trend               # what each error counter is DOING, not just its total
+lsdsk filesystems         # how full each filesystem, ZFS pool or Windows volume on an inventoried disk is, and how scattered its free space is; inodes where the table is fixed
+lsdsk record              # store one reading, print nothing, for a timer
+lsdsk tui                 # the same nine views, interactive (1-9 or f1-f9, left/right, r or f10 rescans, q or escape quits)
+lsdsk snapshot -o m.json  # capture the raw reading
+lsdsk info                # version, homepage and the shell command name
+lsdsk config              # show effective configuration (--section thresholds for one)
+lsdsk config-deploy --target user   # write ~/.config/lsdsk so it can be edited (app|host need root)
+lsdsk config-generate-examples --destination DIR   # scaffold examples
+lsdsk install-shortcut    # a desktop shortcut that launches lsdsk; --install-uv installs uv first if it is missing
+lsdsk --replay m.json     # render a capture from any machine
 ```
 
 `--replay` works in either position on every command that reads a machine and
@@ -142,17 +208,18 @@ picks which logging theme it previews.
   UAC asks for an administrator's credentials, and lsdsk then runs as that
   administrator, with that account's configuration and counter history.
 
-The shortcut runs `uvx ... lsdsk@latest` with a 7-day cooldown (third-party dependencies only from
-releases at least 7 days old; lsdsk and its own libraries are exempt and come at their latest), or a
-plain `lsdsk` already on PATH when there is no `uvx`; `data.launch` in `--format json` is the exact
-argv, starting with the launcher's absolute path. "On PATH" here means in an absolute PATH
-directory: a `uvx` or `lsdsk` reachable only through the current folder or a relative entry (`.`, an
-empty entry, `bin`) counts as not installed. Running it again replaces the files, and deleting them
-removes the shortcut; `data.shortcut` is the Desktop one. Launching it is uv's business, not
-lsdsk's: `uvx` fetches `lsdsk@latest` from PyPI. It goes on the Desktop of the account it runs as
-(read from that account's `$HOME` and XDG variables on Linux), so run it as yourself, not under
-`sudo` or as another Administrator account. The icon is copied first to the user configuration
-directory (`lsdsk.png` beside `config.toml`, `lsdsk.ico` on Windows), so it survives an upgrade.
+The shortcut runs `uvx ... lsdsk@latest` on uv's own Python 3.15 with a 7-day cooldown (third-party
+dependencies only from releases at least 7 days old; lsdsk and its own libraries are exempt and come
+at their latest), or a plain `lsdsk` already on PATH when there is no `uvx`; `data.launch` in
+`--format json` is the exact argv, starting with the launcher's absolute path. "On PATH" here means
+in an absolute PATH directory: a `uvx` or `lsdsk` reachable only through the current folder or a
+relative entry (`.`, an empty entry, `bin`) counts as not installed. Running it again replaces the
+files, and deleting them removes the shortcut; `data.shortcut` is the Desktop one. Launching it is
+uv's business, not lsdsk's: `uvx` fetches `lsdsk@latest` from PyPI. It goes on the Desktop of the
+account it runs as (read from that account's `$HOME` and XDG variables on Linux), so run it as
+yourself, not under `sudo` or as another Administrator account. The icon is copied first to the user
+configuration directory (`lsdsk.png` beside `config.toml`, `lsdsk.ico` on Windows), so it survives
+an upgrade.
 
 **An account with no desktop folder gets no shortcut**: the Desktop path above
 does not exist. That covers a headless server, a `$XDG_DESKTOP_DIR` naming a
@@ -418,7 +485,7 @@ or `expand_virtual = true` under `[display]` in the deployed
 `config.d/70-display.toml` to keep it:
 
 ```bash
-uvx lsdsk config-deploy --target user     # then edit ~/.config/lsdsk/config.d/70-display.toml
+lsdsk config-deploy --target user     # then edit ~/.config/lsdsk/config.d/70-display.toml
 ```
 
 **This setting changes the screen and nothing else.** The devices are always
@@ -899,7 +966,8 @@ Topology, capacity and firmware read unprivileged, and so do link speeds, with o
 exception: a SATA drive's on Windows. It never guesses a value it could not read, so
 anything below shows `-` instead, and the header says so.
 
-Five things need root or Administrator, not one:
+Five things need root or Administrator, not one. On Linux, run
+`sudo "$(command -v lsdsk)" report` to read them:
 
 | Needs privilege                         | Because                                   | Costs you                                        |
 |-----------------------------------------|-------------------------------------------|--------------------------------------------------|
@@ -1000,7 +1068,7 @@ data right now produce the same figure.
 `lsdsk trend` is the answer, and it answers today:
 
 ```bash
-uvx lsdsk trend
+lsdsk trend
 ```
 
 ```
@@ -1100,7 +1168,7 @@ number and the machine's hostname, so either one identifies the machine it came
 from.
 
 ```bash
-uvx lsdsk snapshot -o /var/lib/lsdsk/$(hostname)-$(date +%F).json
+sudo "$(command -v lsdsk)" snapshot -o /var/lib/lsdsk/$(hostname)-$(date +%F).json
 ```
 
 `-o -` writes the capture to stdout rather than a file, so a server's capture
