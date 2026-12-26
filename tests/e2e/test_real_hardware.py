@@ -156,9 +156,9 @@ def _tidy(user: str, host: str, family: str, wheel_name: str, *, uv: str, had_py
         home = f"C:\\Users\\{user}"
         _ssh(user, host, f'del /q "{home}\\{wheel_name}" "{home}\\hostprobe.py"')
         if not had_python:
-            # Fetched by `uv run --python 3.12` for this run alone. Left behind
+            # Fetched by `uv run --python 3.15` for this run alone. Left behind
             # it is a 21 MB interpreter nobody asked for.
-            _ssh(user, host, f"{uv} python uninstall 3.12")
+            _ssh(user, host, f"{uv} python uninstall 3.15")
     else:
         _ssh(user, host, f"rm -f /tmp/{wheel_name} /tmp/hostprobe.py")
 
@@ -184,19 +184,19 @@ def test_the_contract_holds_on_real_hardware(wheel: Path, host: str, user: str, 
         pytest.skip(f"{host} is not reachable from here")
 
     uv = _uv(user, host, family)
-    had_python = "cpython-3.12" in _uv_pythons(user, host, uv)
+    had_python = "cpython-3.15" in _uv_pythons(user, host, uv)
 
     if family == "windows":
         home = f"C:\\Users\\{user}"
         destination = f"{user}@{host}:{home}\\"
         command = (
-            f"{uv} run --no-cache --no-project --python 3.12 --reinstall "
+            f"{uv} run --no-cache --no-project --python 3.15 --reinstall "
             f"--with {home}\\{wheel.name} python {home}\\hostprobe.py lsdsk"
         )
     else:
         destination = f"{user}@{host}:/tmp/"
         command = (
-            f"cd /tmp && {uv} run --no-cache --no-project --python 3.13 --reinstall "
+            f"cd /tmp && {uv} run --no-cache --no-project --python 3.15 --reinstall "
             f"--with /tmp/{wheel.name} python /tmp/hostprobe.py lsdsk"
         )
 

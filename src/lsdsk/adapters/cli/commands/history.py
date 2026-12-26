@@ -472,7 +472,7 @@ def _capture_stamp(replay: Path | None) -> str | None:
     # ValueError rather than ValidationError, which is a subclass of it: a
     # repeated key is refused as the plain error json.loads raises, and the
     # stamp is for display either way.
-    except (ConfigurationError, ValueError):
+    except ConfigurationError, ValueError:
         return None
 
 

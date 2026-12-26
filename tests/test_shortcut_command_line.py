@@ -49,7 +49,8 @@ def test_the_windows_form_of_a_space_bearing_uvx_launch_is_the_createprocess_for
 
     line = command_line(launch, platform="win32")
 
-    assert line.startswith('"C:\\Users\\Jane Doe\\.local\\bin\\uvx.exe" --exclude-newer "7 days" ')
+    uvx = '"C:\\Users\\Jane Doe\\.local\\bin\\uvx.exe"'
+    assert line.startswith(f'{uvx} --managed-python --python 3.15 --exclude-newer "7 days" ')
     assert line.endswith(" lsdsk@latest")
     assert "'" not in line, "cmd and PowerShell do not read POSIX single quotes"
 

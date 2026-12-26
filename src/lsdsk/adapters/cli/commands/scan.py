@@ -1542,7 +1542,7 @@ def _is_this_process_standard_output(path: Path) -> bool:
     """
     try:
         named, ours = path.stat(), os.fstat(1)
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return False
     return named.st_ino != 0 and (named.st_dev, named.st_ino) == (ours.st_dev, ours.st_ino)
 

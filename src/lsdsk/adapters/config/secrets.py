@@ -23,7 +23,6 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime, time
-from typing import TypeAlias
 
 #: Anything a loaded configuration can hold. The scalars are what a TOML or JSON
 #: document yields once parsed, date and time included because TOML defines them;
@@ -38,8 +37,8 @@ from typing import TypeAlias
 #: infers as ``dict[str, dict[str, str]]``, which is not assignable to a
 #: ``dict[str, ConfigValue]`` parameter however plainly it is one. ``Mapping``
 #: and ``Sequence`` are covariant, so a caller can pass the literal it has.
-ConfigValue: TypeAlias = (
-    str | int | float | bool | datetime | date | time | Sequence["ConfigValue"] | Mapping[str, "ConfigValue"] | None
+type ConfigValue = (
+    str | int | float | bool | datetime | date | time | Sequence[ConfigValue] | Mapping[str, ConfigValue] | None
 )
 
 #: Words that make a key worth hiding wherever they appear, matched on word

@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import struct
 from collections.abc import Mapping
-from typing import NamedTuple, TypeAlias
+from typing import NamedTuple
 
 #: Deepest nesting accepted. A pool config nests a handful of levels; the
 #: kernel's own encoder stops at 20.
@@ -35,8 +35,8 @@ _NATIVE, _LITTLE_ENDIAN = 0, 1
 _UINT64, _STRING, _UINT64_ARRAY, _NVLIST, _NVLIST_ARRAY = 8, 9, 16, 19, 20
 _VS_ALLOC, _VS_SPACE = 3, 4
 
-NvValue: TypeAlias = int | str | tuple[int, ...] | Mapping[str, "NvValue"] | tuple[Mapping[str, "NvValue"], ...]
-NvList: TypeAlias = Mapping[str, NvValue]
+type NvValue = int | str | tuple[int, ...] | Mapping[str, NvValue] | tuple[Mapping[str, NvValue], ...]
+type NvList = Mapping[str, NvValue]
 
 
 class PoolSpace(NamedTuple):

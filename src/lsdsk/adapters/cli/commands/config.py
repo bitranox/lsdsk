@@ -207,9 +207,9 @@ def _is_given_as_a_value(config: Config, path: str) -> bool:
     Returns:
         ``True`` for a value that is present and not a table.
     """
-    sentinel = object()
-    found: object = config.get(path, default=sentinel)
-    return found is not sentinel and not isinstance(found, dict)
+    absent = object()
+    found: object = config.get(path, default=absent)
+    return found is not absent and not isinstance(found, dict)
 
 
 def _not_a_table(config: Config, path: str) -> RejectedValue:
@@ -605,7 +605,7 @@ def _modes_the_deploy_ignores(config: Config, request: DeployRequest) -> tuple[M
     try:
         written = paths_the_deploy_writes(request.targets, profile=request.profile)
         used = read_config_skipping(profile=request.profile, skip=written)
-    except (ConfigError, OSError, ValueError):
+    except ConfigError, OSError, ValueError:
         return ()
     # Read before the deploy runs, which is when this is called: a file there now is one a run
     # without --force leaves alone.
@@ -629,7 +629,7 @@ def _what_the_files_decide(cli_ctx: CLIContext, request: DeployRequest) -> Confi
     """
     try:
         return read_config_now(profile=request.profile, dotenv_path=cli_ctx.env_file)
-    except (ConfigError, OSError, ValueError):
+    except ConfigError, OSError, ValueError:
         return None
 
 

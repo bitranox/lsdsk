@@ -255,7 +255,8 @@ def test_the_real_linux_adapter_writes_a_desktop_file_and_reports_it_as_json(
 
     written = tmp_path / "Desktop" / "lsdsk.desktop"
     assert written.is_file()
-    assert 'Exec="/usr/bin/uvx" "--exclude-newer" "7 days"' in written.read_text(encoding="utf-8")
+    launch = 'Exec="/usr/bin/uvx" "--managed-python" "--python" "3.15" "--exclude-newer" "7 days"'
+    assert launch in written.read_text(encoding="utf-8")
 
     envelope = json.loads(capsys.readouterr().out)
     assert envelope["ok"] is True
@@ -324,7 +325,7 @@ def test_the_human_report_on_windows_names_the_launch_as_cmd_reads_it(capsys: py
     install_shortcut(seams=_seams(_RecordingShortcuts(), uvx=uvx), platform="win32")
 
     out = capsys.readouterr().out
-    assert f'It launches: "{uvx}" --exclude-newer "7 days" ' in out
+    assert f'It launches: "{uvx}" --managed-python --python 3.15 --exclude-newer "7 days" ' in out
     assert "'" not in out.split("It launches: ", 1)[1]
 
 

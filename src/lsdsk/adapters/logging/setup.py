@@ -244,7 +244,7 @@ def load_log_variables(dotenv_path: str | None) -> None:
     path = Path(dotenv_path)
     try:
         values = dotenv_values(path, encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
+    except OSError, UnicodeDecodeError:
         return
     for name, value in values.items():
         if name.startswith(_LOG_VARIABLE_PREFIX) and value is not None:

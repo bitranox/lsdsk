@@ -19,7 +19,7 @@ cannot.
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -29,10 +29,8 @@ if TYPE_CHECKING:
     # sys.settrace is declared against it.
     from _typeshed import TraceFunction
 
-T = TypeVar("T")
 
-
-def work_to_run(action: Callable[[], T]) -> tuple[T, int]:
+def work_to_run[Answer](action: Callable[[], Answer]) -> tuple[Answer, int]:
     """Run ``action`` and count the calls it made and the lines it executed.
 
     Whatever profile and trace hooks were installed before are restored

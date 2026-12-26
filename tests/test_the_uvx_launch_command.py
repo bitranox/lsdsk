@@ -1,7 +1,9 @@
 """The desktop launcher's uvx command, and its no-drift tie to pyproject.
 
-A shortcut starts lsdsk with ``uvx --exclude-newer "7 days" <owned exemptions>
-lsdsk@latest``. The cooldown holds back any release younger than it across the
+A shortcut starts lsdsk with ``uvx --managed-python --python 3.15 --exclude-newer
+"7 days" <owned exemptions> lsdsk@latest``. The Python flags are there because
+``uvx`` otherwise takes whatever Python the machine has and, when that one is
+older than lsdsk accepts, refuses to start it. The cooldown holds back any release younger than it across the
 whole dependency tree; the exemptions keep lsdsk and the libraries lsdsk owns
 uncooled, because a ``uvx`` run from the user's Desktop does not read lsdsk's own
 ``[tool.uv]``. These pin the command's shape and tie the exemption set to
@@ -16,19 +18,31 @@ from pathlib import Path
 
 import pytest
 
-from lsdsk.domain.shortcut import OWNED_CLOSURE, UVX_COOLDOWN, uvx_launch_args
+from lsdsk.domain.shortcut import LAUNCH_PYTHON, OWNED_CLOSURE, UVX_COOLDOWN, uvx_launch_args
 
 _PYPROJECT = Path(__file__).parent.parent / "pyproject.toml"
 
 
 @pytest.mark.os_agnostic
-def test_the_launch_command_pins_the_cooldown_and_ends_at_lsdsk_latest() -> None:
-    """The resolved uvx path leads, the cooldown follows, lsdsk@latest closes it."""
+def test_the_launch_command_pins_python_and_the_cooldown_and_ends_at_lsdsk_latest() -> None:
+    """The resolved uvx path leads, the Python and the cooldown follow, lsdsk@latest closes it."""
     args = uvx_launch_args("/usr/bin/uvx")
 
     assert args[0] == "/usr/bin/uvx"
-    assert args[1:3] == ("--exclude-newer", UVX_COOLDOWN)
+    assert args[1:4] == ("--managed-python", "--python", LAUNCH_PYTHON)
+    assert args[4:6] == ("--exclude-newer", UVX_COOLDOWN)
     assert args[-1] == "lsdsk@latest"
+
+
+@pytest.mark.os_agnostic
+def test_the_launch_python_cannot_drift_from_pyproject() -> None:
+    """The Python the shortcut asks uv for is the one ``requires-python`` starts at.
+
+    A shortcut asking for an older one would find no release it can install.
+    """
+    project = tomllib.loads(_PYPROJECT.read_text(encoding="utf-8"))["project"]
+
+    assert project["requires-python"] == f">={LAUNCH_PYTHON}"
 
 
 @pytest.mark.os_agnostic

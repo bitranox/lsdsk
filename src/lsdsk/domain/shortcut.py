@@ -24,6 +24,12 @@ if TYPE_CHECKING:
 #: shortcut's consent text describes.
 UVX_COOLDOWN: Final = "7 days"
 
+#: The Python the desktop launcher asks uv for, the one ``requires-python`` starts at.
+#: Without it ``uvx`` takes the Python it finds on the machine, and where that one is
+#: older it refuses ``lsdsk@latest`` as unsatisfiable instead of fetching a newer
+#: Python. Held equal to pyproject by ``test_the_uvx_launch_command``.
+LAUNCH_PYTHON: Final = "3.15"
+
 #: lsdsk plus every package lsdsk owns in its dependency closure. A ``uvx`` run
 #: started from the user's Desktop does not read lsdsk's published ``[tool.uv]``
 #: (uv discovers config from the cwd and the user config, not from the installed
@@ -315,8 +321,8 @@ def consent_text(platform: str) -> str:
 def uvx_launch_args(uvx: str) -> tuple[str, ...]:
     """The argv a desktop shortcut runs to start lsdsk through ``uvx``.
 
-    The resolved ``uvx`` executable leads, the cooldown and the owned-closure
-    exemptions follow, and ``lsdsk@latest`` closes it. Pure: the caller resolves
+    The resolved ``uvx`` executable leads, uv's own Python, the cooldown and the
+    owned-closure exemptions follow, and ``lsdsk@latest`` closes it. Pure: the caller resolves
     ``uvx`` to an absolute path and the platform adapter splits this into a
     target and its arguments however that platform's shortcut needs.
 
@@ -328,10 +334,12 @@ def uvx_launch_args(uvx: str) -> tuple[str, ...]:
 
     Example:
         >>> args = uvx_launch_args("/usr/bin/uvx")
-        >>> args[0], args[1], args[2], args[-1]
-        ('/usr/bin/uvx', '--exclude-newer', '7 days', 'lsdsk@latest')
+        >>> args[:4]
+        ('/usr/bin/uvx', '--managed-python', '--python', '3.15')
+        >>> args[4], args[5], args[-1]
+        ('--exclude-newer', '7 days', 'lsdsk@latest')
     """
-    args = [uvx, "--exclude-newer", UVX_COOLDOWN]
+    args = [uvx, "--managed-python", "--python", LAUNCH_PYTHON, "--exclude-newer", UVX_COOLDOWN]
     for package in OWNED_CLOSURE:
         args += ["--exclude-newer-package", f"{package}=false"]
     args.append("lsdsk@latest")
@@ -374,6 +382,7 @@ def should_offer(
 
 
 __all__ = [
+    "LAUNCH_PYTHON",
     "OWNED_CLOSURE",
     "SHORTCUT_COMMENT",
     "UVX_COOLDOWN",

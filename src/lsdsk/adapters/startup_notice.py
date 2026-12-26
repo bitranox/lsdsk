@@ -245,7 +245,7 @@ def _a_readable_non_directory(value: str) -> bool | None:
     """
     try:
         found = Path(value).stat()
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
     return not stat.S_ISDIR(found.st_mode) and os.access(value, os.R_OK)
 
@@ -481,7 +481,7 @@ def spinner_for(encoding: str) -> str:
     """
     try:
         chr(0x280B).encode(encoding)
-    except (LookupError, UnicodeEncodeError):
+    except LookupError, UnicodeEncodeError:
         return "line"
     return "dots"
 

@@ -102,7 +102,7 @@ def decode_base64(value: str | None) -> bytes | None:
         return None
     try:
         return b64decode(value, validate=True)
-    except (binascii.Error, ValueError):
+    except binascii.Error, ValueError:
         return None
 
 

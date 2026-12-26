@@ -416,7 +416,7 @@ def _expanded(text: str) -> Path | None:
         return None
     try:
         return Path(text).expanduser()
-    except (RuntimeError, ValueError):
+    except RuntimeError, ValueError:
         return None
 
 

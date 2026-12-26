@@ -20,7 +20,7 @@ import os
 import struct
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any
 
 from ....domain.text import MAX_DEVICE_TEXT
 from ..decode.nvlist import NvList, NvValue, decode_nvlist, pool_fragmentation, pool_space
@@ -49,7 +49,6 @@ _WRITE_BACK = True
 #: that one reading rather than end the run with every other reading in it.
 _READ_FAILURES = (OSError, ValueError, IndexError, struct.error)
 
-_T = TypeVar("_T")
 
 Ioctl = Callable[[int, int, bytearray], int]
 #: Opens a path with the given flags. Every reader taking one - ``read_pools``,
@@ -248,9 +247,9 @@ def capture_fields(pools: dict[str, dict[str, int]] | None, error: str | None) -
     return fields
 
 
-def _each_pool(
-    device: Path, ioctl: Ioctl | None, opener: Opener | None, read_one: Callable[[int, str, Ioctl], _T]
-) -> tuple[dict[str, _T] | None, str | None]:
+def _each_pool[Reading](
+    device: Path, ioctl: Ioctl | None, opener: Opener | None, read_one: Callable[[int, str, Ioctl], Reading]
+) -> tuple[dict[str, Reading] | None, str | None]:
     """Open the control device, list the pools and read each with ``read_one``."""
     call = ioctl or system_ioctl
     try:
@@ -264,7 +263,7 @@ def _each_pool(
             names = _pool_names(fd, call)
         except _READ_FAILURES as error:
             return None, f"listing the pools failed: {error}"
-        readings: dict[str, _T] = {}
+        readings: dict[str, Reading] = {}
         problems: list[str] = []
         for name in names:
             try:

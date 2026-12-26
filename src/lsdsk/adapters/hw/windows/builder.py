@@ -21,7 +21,7 @@ System Role:
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING
 
 from ....domain.disk_name import disk_name_order
 from ....domain.enums import BusType, ControllerKind, DiskKind, PciPortKind, UsbLaneRate, UsbTransport
@@ -75,8 +75,6 @@ if TYPE_CHECKING:
 # A Windows disk interface path ends with the device instance, from which the
 # familiar PhysicalDrive-style name cannot be recovered, so the path is shown.
 _DISK_INDEX = re.compile(r"PhysicalDrive(\d+)", re.IGNORECASE)
-
-_Decoded = TypeVar("_Decoded")
 
 
 def _pcie_link(entry: PciEntry) -> PcieLink:
@@ -502,7 +500,7 @@ _ROOT_HUB_TYPE = 1
 _TRANSPORTS = {"uaspstor": UsbTransport.UAS, "usbstor": UsbTransport.BOT}
 
 
-def _decoded(payload: str | None, decoder: Callable[[bytes], _Decoded]) -> _Decoded | None:
+def _decoded[Decoded](payload: str | None, decoder: Callable[[bytes], Decoded]) -> Decoded | None:
     """Decode one recorded hub answer, or ``None`` when it was not recorded or does not decode."""
     blob = decode_base64(payload)
     if blob is None:

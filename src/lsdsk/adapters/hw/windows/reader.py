@@ -187,7 +187,7 @@ def is_elevated() -> bool:
     """
     try:
         return bool(api.load_library("shell32").IsUserAnAdmin())
-    except (OSError, AttributeError):
+    except OSError, AttributeError:
         return False
 
 

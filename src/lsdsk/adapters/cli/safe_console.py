@@ -127,7 +127,7 @@ def _streams_own_replacement(error: UnicodeEncodeError, stream_errors: str) -> s
     single = UnicodeEncodeError(error.encoding, error.object, error.start, error.start + 1, error.reason)
     try:
         replacement, _ = codecs.lookup_error(stream_errors)(single)
-    except (UnicodeError, LookupError):
+    except UnicodeError, LookupError:
         return "?"
     return replacement
 
@@ -267,7 +267,7 @@ def _stop_writing_to(stream: IO[Any] | io.IOBase | None) -> None:
         return
     try:
         descriptor = stream.fileno()
-    except (AttributeError, OSError, ValueError):
+    except AttributeError, OSError, ValueError:
         return
     with _REDIRECTING:
         if not _redirect_to_the_null_device(descriptor):
@@ -731,7 +731,7 @@ def _writes_utf8(stream: io.TextIOWrapper[Any]) -> bool:
 def _is_a_terminal_or_cannot_say(stream: io.TextIOWrapper[Any]) -> bool:
     try:
         return stream.isatty()
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return True
 
 
@@ -780,7 +780,7 @@ def write_redirected_streams_in_utf8() -> None:
         encoding, errors = stream.encoding, stream.errors
         try:
             stream.reconfigure(encoding="utf-8", errors=errors)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             # The stream keeps the encoding it had, which is how it wrote before this existed.
             continue
         _REENCODED_STREAMS.append((stream, encoding, errors))

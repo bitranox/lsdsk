@@ -783,7 +783,7 @@ def _is_kernel_virtual(node: Path, root: Path) -> bool:
     """
     try:
         return node.resolve().is_relative_to((root.parent / "devices" / "virtual").resolve())
-    except (OSError, RuntimeError):
+    except OSError, RuntimeError:
         # An unresolvable link says nothing either way, and calling it virtual
         # on that basis would hide a real disk. A link that loops raises
         # RuntimeError rather than OSError on Python 3.11 and 3.12.

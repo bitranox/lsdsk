@@ -12,8 +12,9 @@ import sys
 
 #: ``typing.TYPE_CHECKING`` without importing ``typing``. This module is imported
 #: before any handler of lsdsk exists, so it imports nothing it can do without:
-#: no ``typing``, no ``functools``, not even ``__future__`` - hence the quoted
-#: annotations. ``sys`` is always loaded already, so importing it finds nothing.
+#: no ``typing``, no ``functools``. Python evaluates an annotation only when
+#: something asks for it, so the ones below may name types imported for the
+#: checker alone. ``sys`` is always loaded already, so importing it finds nothing.
 TYPE_CHECKING = False
 
 if TYPE_CHECKING:
@@ -27,9 +28,9 @@ _INTERRUPTED = 130
 
 
 def main(
-    argv: "Sequence[str] | None" = None,
+    argv: Sequence[str] | None = None,
     *,
-    start_notice: "Callable[[list[str]], ShowsStartupProgress] | None" = None,
+    start_notice: Callable[[list[str]], ShowsStartupProgress] | None = None,
 ) -> int:
     """Console script entry point with production services wired.
 
@@ -63,7 +64,7 @@ def main(
         return _INTERRUPTED
 
 
-def _run_with(notice: "ShowsStartupProgress", args: "list[str]") -> int:
+def _run_with(notice: ShowsStartupProgress, args: list[str]) -> int:
     """Draw `notice`, import and run the CLI, and stop the notice on every way out.
 
     The start is inside the ``try`` as well: a Ctrl+C that lands while the line
@@ -82,7 +83,7 @@ def _run_with(notice: "ShowsStartupProgress", args: "list[str]") -> int:
         from .adapters.cli.main import main as cli_main  # noqa: PLC0415 - deferred into the interrupt guard
         from .composition import build_production  # noqa: PLC0415 - deferred into the interrupt guard
 
-        def services() -> "AppServices":
+        def services() -> AppServices:
             return build_production(startup=notice)
 
         return cli_main(args, services_factory=services)

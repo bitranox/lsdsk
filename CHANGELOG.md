@@ -5,6 +5,16 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Changed
+
+- lsdsk needs Python 3.15. `uv` brings that Python along when the command asks for it:
+  `uv tool install --managed-python --python 3.15 ... lsdsk` (the whole line is in INSTALL.md).
+  Without `--python 3.15`, on a machine that only has an older Python, `uv tool install lsdsk`
+  and `uvx lsdsk` quietly take the last release for that Python, and `uvx lsdsk@latest` fails.
+- The desktop shortcut asks uv for its own Python 3.15. A shortcut an earlier version made does
+  not, so on a machine that only has an older Python it stops starting lsdsk: run
+  `lsdsk install-shortcut` once from this version to replace it.
+
 ## [1.16.11] - 2026-12-13
 
 ### Changed

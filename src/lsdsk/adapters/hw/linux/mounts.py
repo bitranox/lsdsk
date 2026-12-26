@@ -200,7 +200,7 @@ def device_number_of(path: str, *, stat_of: Callable[[str], _NodeStatus] = os.st
     """
     try:
         status = stat_of(path)
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return None
     if not stat.S_ISBLK(status.st_mode) or not status.st_rdev:
         return None
@@ -246,7 +246,7 @@ def read_mounts(
     """
     try:
         text = read_text_bounded(path, what="mountinfo", errors=_MOUNTINFO_DECODE_ERRORS)
-    except (MissingFileError, ConfigurationError):
+    except MissingFileError, ConfigurationError:
         return None
     if len(kernel_path(text)) > limit:
         return None
@@ -574,7 +574,7 @@ def read_swaps(
     """
     try:
         text = read_text_bounded(path, what="the swap list", errors=_PATH_DECODE_ERRORS)
-    except (MissingFileError, ConfigurationError):
+    except MissingFileError, ConfigurationError:
         return None
     if len(text.encode("utf-8")) > limit:
         return None

@@ -20,11 +20,13 @@ has gone then makes ``cli.main()`` catch the ``EPIPE`` and exit 1 before any han
 here is reached. Nothing wraps that decorator now, so nothing here declares it.
 """
 
-import os
 from collections.abc import Callable
-from typing import Any, Protocol, cast
+from typing import TYPE_CHECKING, Any, Protocol, cast
 
 import rich_click as click
+
+if TYPE_CHECKING:
+    import os
 
 # Click decorators turn a command function (or another decorator's result) into a
 # wrapped callable. ``Any`` is fully known to the type checker, so this alias stays

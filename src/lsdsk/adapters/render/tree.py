@@ -69,7 +69,6 @@ from .report import (
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
-    from typing import TypeAlias
 
     from rich.console import Console, ConsoleOptions, RenderableType, RenderResult
 
@@ -82,7 +81,7 @@ if TYPE_CHECKING:
     #: The union is written out rather than widened to ``object`` because the
     #: interactive page dispatches on it, and a match that falls through is the
     #: thing a written-out union makes visible.
-    FabricSubject: TypeAlias = PciNode | Disk | Inventory
+    type FabricSubject = PciNode | Disk | Inventory
 
 # Spine geometry: two characters per drawn level, then the column a row's own
 # turn points down into, then one blank so the leader never touches the address.

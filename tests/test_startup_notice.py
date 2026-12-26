@@ -628,7 +628,7 @@ def test_the_start_rule_and_the_cli_agree_on_every_command_line_that_names_the_v
             _name, command, arguments = cli.resolve_command(context, rest)
             assert command is not None
             view = command.make_context("tui", arguments, parent=context)
-        except (click.UsageError, ValueError):
+        except click.UsageError, ValueError:
             return True
         return view.params["output_format"] is not None
 

@@ -9,7 +9,7 @@ line carrying it.
 
 Where ``pwsh`` is installed the line is handed to PowerShell's own parser, which
 must find exactly one command, invoked with ``&``, whose words are literal
-strings equal to the argv the line was built from - and then RUN, because the
+strings or numbers written as in the argv the line was built from - and then RUN, because the
 parser is not the last word: PowerShell splits ``-a.b`` into two arguments,
 expands a leading ``~`` and drops ``--%`` when it hands a native program its
 argv, and a word the parser reads as one string constant arrives as two.
@@ -53,6 +53,8 @@ _ARGVS: list[tuple[str, ...]] = [
     ("prog", "a\rb", "tab\there\\"),
     # A leading closing bracket: pwsh 7.6 splits "]b" into "]" and "b" and refuses "]@" as a parse error.
     ("prog", "]b", "]@", "]]", "]x.y"),
+    # Numbers, which PowerShell reads as numbers and still hands on as they are written: 3.10 stays "3.10".
+    ("prog", "3.15", "3.10", "0x10", "1e3", "5kb", "007"),
 ]
 
 #: Words PowerShell's parser reads as one string and the native call then changes, measured on pwsh 7.6
@@ -80,7 +82,9 @@ $results = foreach ($line in $lines) {
         $redirections = $commands[0].Redirections.Count
         foreach ($element in $commands[0].CommandElements) {
             $kinds += $element.GetType().Name
-            $values += [string]$element.Value
+            # A bare number is a constant of its own kind; a native program receives its text as written.
+            $number = $element.GetType().Name -eq 'ConstantExpressionAst'
+            $values += $(if ($number) { $element.Extent.Text } else { [string]$element.Value })
         }
     }
     [pscustomobject]@{ errors = @($errors).Count; commands = $commands.Count; operator = $operator;
@@ -142,7 +146,7 @@ def test_powershell_parses_each_line_into_one_call_of_the_same_argv(tmp_path: Pa
         assert reading.commands == 1, line
         assert reading.operator == "Ampersand", line
         assert reading.redirections == 0, line
-        assert set(reading.kinds) == {"StringConstantExpressionAst"}, line
+        assert set(reading.kinds) <= {"StringConstantExpressionAst", "ConstantExpressionAst"}, line
         assert reading.values == list(argv), line
 
 

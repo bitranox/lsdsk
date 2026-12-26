@@ -6,7 +6,7 @@ import json
 import signal
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -46,10 +46,8 @@ def _mount(dev: str, mountpoint: str, fstype: str = "ext4", source: str = "") ->
 
 BARE_METAL = Environment.BARE_METAL
 
-_T = TypeVar("_T")
 
-
-def _within_seconds(seconds: float, call: Callable[[], _T]) -> _T:
+def _within_seconds[Answer](seconds: float, call: Callable[[], Answer]) -> Answer:
     """Run ``call``, failing rather than hanging if it outlives ``seconds``.
 
     The bound is a timer the resolver cannot see, so a cycle guard that stops

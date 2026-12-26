@@ -176,7 +176,7 @@ def read_bundled_pci_ids(path: Path = BUNDLED_PCI_IDS) -> str | None:
     try:
         with gzip.open(path, "rb") as handle:
             raw = handle.read(MAX_INPUT_BYTES + 1)
-    except (OSError, gzip.BadGzipFile, EOFError):
+    except OSError, gzip.BadGzipFile, EOFError:
         return None
     if len(raw) > MAX_INPUT_BYTES:
         return None

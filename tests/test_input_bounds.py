@@ -630,7 +630,7 @@ def _fifo_carrying(path: Path, payload_bytes: int, *, sent: list[int] | None = N
                     if sent is not None:
                         sent.append(len(piece))
                     remaining -= len(piece)
-        except (BrokenPipeError, OSError):
+        except BrokenPipeError, OSError:
             pass
 
     writer = threading.Thread(target=feed, daemon=True)
