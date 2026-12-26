@@ -38,8 +38,8 @@ Decisions: none - the lines are the ones INSTALL.md and `uvx_launch_args` alread
 
 - [x] 18 of 18 cells right, each with a quote from the new text. Two controls included: an installed and
       current lsdsk is left alone, and an installed lsdsk is run as `lsdsk trend`, not through uvx.
-- [x] Re-run after the gap fixes, 5 situations on both tiers: 10 of 10 right, no new undecided gap. Only
-      line breaks changed after it.
+- [x] Re-run after the gap fixes, 5 situations on both tiers: 10 of 10 right; the two gaps it added are
+      declined below. Only line breaks changed after it.
 
 ## Skill gaps from GREEN, and their decision
 
@@ -52,4 +52,8 @@ Decisions: none - the lines are the ones INSTALL.md and `uvx_launch_args` alread
   an absolute URL.
 - DECLINED, no connection to PyPI, and an lsdsk installed by pip or pipx: uv is the route INSTALL.md
   documents.
+- DECLINED, whether an Administrator terminal of another account finds `uvx`: a property of that
+  account's PATH, not measured on Windows.
+- DECLINED, whether `--compile-bytecode` matters on Windows: the reason given names root, and the
+  option does no harm there, so one line serves every system.
 - DECLINED, a forced reinstall of a current release: nothing to gain.

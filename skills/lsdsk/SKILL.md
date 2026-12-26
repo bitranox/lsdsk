@@ -105,8 +105,8 @@ uvx --managed-python --python 3.15 --exclude-newer "7 days" --exclude-newer-pack
 
 This adds no `lsdsk` command; uv keeps the download in its cache. For any other example in this
 skill, replace the word `lsdsk` with this whole line up to and including `lsdsk@latest`, so
-`lsdsk health --replay m.json` ends in `lsdsk@latest health --replay m.json`. A plain `uvx lsdsk` can
-run an old release without saying so, for the same reason as above.
+`lsdsk health --replay m.json` ends in `lsdsk@latest health --replay m.json`. A plain `uvx lsdsk`
+can run an old release without saying so, for the same reason as above.
 
 **An old release.** An option or a command this skill names that `lsdsk` does not know is the usual
 sign. Compare `lsdsk --version` with the newest release on PyPI:
