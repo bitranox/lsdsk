@@ -1,213 +1,127 @@
 # lsdsk
 
-<img src="../src/lsdsk/assets/icon/lsdsk-256.png" alt="lsdsk-Logo: eine Festplattenscheibe, durchzogen von einer Herzschlaglinie" width="128" align="right">
+<img src="https://raw.githubusercontent.com/bitranox/lsdsk/main/src/lsdsk/assets/icon/lsdsk-256.png" alt="lsdsk-Logo: eine Festplattenscheibe, durchzogen von einer Herzschlaglinie" width="128" align="right">
 
 [English](../README.md) | **Deutsch**
 
 <!-- Badges -->
 [![CI](https://github.com/bitranox/lsdsk/actions/workflows/default_cicd_public.yml/badge.svg)](https://github.com/bitranox/lsdsk/actions/workflows/default_cicd_public.yml)
 [![CodeQL](https://github.com/bitranox/lsdsk/actions/workflows/codeql.yml/badge.svg)](https://github.com/bitranox/lsdsk/actions/workflows/codeql.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/bitranox/lsdsk/blob/main/LICENSE)
 [![Open in Codespaces](https://img.shields.io/badge/Codespaces-Open-blue?logo=github&logoColor=white&style=flat-square)](https://codespaces.new/bitranox/lsdsk?quickstart=1)
 [![PyPI](https://img.shields.io/pypi/v/lsdsk.svg)](https://pypi.org/project/lsdsk/)
 [![PyPI - Downloads](https://img.shields.io/pypi/dm/lsdsk.svg)](https://pypi.org/project/lsdsk/)
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-46A3FF?logo=ruff&labelColor=000)](https://docs.astral.sh/ruff/)
-[![codecov](https://codecov.io/gh/bitranox/lsdsk/graph/badge.svg?token=JKJR0XzLus)](https://codecov.io/gh/bitranox/lsdsk)
+[![codecov](https://codecov.io/gh/bitranox/lsdsk/branch/main/graph/badge.svg)](https://app.codecov.io/gh/bitranox/lsdsk/tree/main)
 [![Maintainability](https://qlty.sh/gh/bitranox/projects/lsdsk/maintainability.svg)](https://qlty.sh/gh/bitranox/projects/lsdsk)
 [![security: bandit](https://img.shields.io/badge/security-bandit-yellow.svg)](https://github.com/PyCQA/bandit)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue.svg)](https://deepwiki.com/bitranox/lsdsk)
 
-lsdsk ist ein Speicher-Diagnosewerkzeug für Linux und Windows. Es gruppiert jedes
-Laufwerk unter dem Controller und dem PCIe- oder USB-Pfad, an dem es hängt, liest, was
-Ports und Laufwerke können und was sie tatsächlich ausgehandelt haben, liest SMART-Daten und
-Fehlerzähler und gibt eine Handlungsempfehlung.
+Zehn Laufwerke, drei Controller, dazwischen ein Chipsatz und eine Riserkarte auf dem Weg zur CPU.
+Die Maschine startet einwandfrei, und nichts an ihr sagt Ihnen, dass eine Karte im x8-Steckplatz nur
+mit x1 läuft, dass sich zwei SSDs eine Verbindung teilen oder dass der freie Anschluss, den Sie
+gerade belegen wollten, an einer schon ausgelasteten Anbindung hängt. So ein Mangel kann jahrelang
+bestehen, und oft ist er leicht zu beheben.
 
-USB-Laufwerke werden wie interne behandelt. lsdsk zeigt, wie schnell eine USB-Platte läuft
-und was Laufwerk und Anschluß leisten könnten, meldet ein USB-3-Laufwerk, das nur mit
-USB-2-Geschwindigkeit angebunden ist, und liest SMART durch die USB-Bridge, sofern die Bridge
-es durchreicht. Für jede Platte zeigt es, ob das System von ihr startet und wo sie eingebunden
-ist: die Laufwerksbuchstaben unter Windows, die Einhängepunkte unter Linux oder den ZFS-Pool,
-die LVM-Volumegruppe, das RAID-Array oder das verschlüsselte Volume, zu dem sie gehört.
-[FINDINGS.md](FINDINGS.md#was-eine-platte-nutzt-und-was-not-mounted-bedeutet) sagt genau, wann
-es eine Platte als `not mounted` bezeichnen kann und wann stattdessen `-` steht.
+Die Werte, an denen man ihn erkennen würde, stehen verstreut in Systemdateien, in Abfragen an die
+Laufwerke und im Mainboard-Handbuch. lsdsk sammelt sie an einer Stelle, stellt jeden neben den Wert,
+der es hätte sein sollen, und sagt Ihnen, wo Sie handeln müssen und was Sie in Ruhe lassen können.
+Es läuft unter Linux und Windows. [Mehr dazu, warum es lsdsk gibt](https://github.com/bitranox/lsdsk/blob/main/de/WHY.md).
 
-Das c't Magazin hat dieses Tool am 17. September 2026 vorgestellt:
+Das c't Magazin hat lsdsk am 17. September 2026 vorgestellt:
 [Kommandozeilentool lsdsk: Performance-Engpässe bei SSDs und Controllern finden](https://www.heise.de/ratgeber/Kommandozeilentool-lsdsk-Performance-Engpaesse-bei-SSDs-und-Controllern-finden-11440011.html).
 
-Zehn Laufwerke, drei Controller, ein Chipsatz und eine Riserkarte zwischen ihnen
-und der CPU. Die Maschine startet einwandfrei, und nichts daran sagt Ihnen, dass
-eine Karte in einem x8-Steckplatz x1 ausgehandelt hat, dass zwei SSDs sich eine
-Verbindung teilen, oder dass der freie Anschluss, den Sie gerade belegen wollten, 
-an einer bereits ausgelasteten Anbindung hängt. Ein Speicherserver fällt selten rundheraus aus. 
-Er läuft still über Jahre mit einem leicht behebbaren Defizit, und die Werte, 
-die das erklären würden, liegen verstreut über sysfs, in einer Reihe von Ioctls und im Mainboard-Handbuch.
+![Die interaktive Ansicht von lsdsk: neun Seiten, die wechselnde Baumdichte, die Detailtafel und eine Tabelle, die verschoben wird](https://raw.githubusercontent.com/bitranox/lsdsk/main/docs/media/lsdsk-demo.gif)
 
-lsdsk stellt keine Netzwerkanfragen, mit zwei Ausnahmen, die beide aus bleiben, bis man sie
-anfordert. Die optionale Graylog-Protokollsenke öffnet eine Verbindung erst, wenn man sie
-einschaltet. Und nimmt man das Angebot an, auf einer Maschine ohne installiertes uv eine
-Desktop-Verknüpfung anzulegen, kann lsdsk uv vom offiziellen astral.sh-Installer einrichten, aber
-erst nach ausdrücklicher Bestätigung; dieser Installer führt das astral.sh-Skript unter Linux und
-macOS über `sh` und `curl` aus, unter Windows über PowerShell. Abgesehen von diesem Installer ist der einzige Prozess, den es je startet, seine
-eigene Kopie mit erhöhten Rechten: Die interaktive Ansicht fragt unter Windows nach Administratorrechten und öffnet sich dann
-mit erhöhten Rechten in einem neuen Fenster, unter Linux und macOS über sudo nach Root-Rechten und
-startet dann als root im selben Terminal neu (`--no-elevate` schaltet das ab). Jeder Wert, den es
-ausgibt, wurde direkt gelesen, unter Linux aus sysfs und über direkte Ioctls, unter Windows über
-SetupAPI und DeviceIoControl.
+## Wofür Sie lsdsk nutzen können
 
-## SCHNELLSTART
+- Herausfinden, warum ein Laufwerk langsam ist: [vergleichen, was Anschluss, Laufwerk und Verbindung können](https://github.com/bitranox/lsdsk/blob/main/de/WHY.md).
+- Ein schlechtes Kabel von einem sterbenden Laufwerk unterscheiden, mit [Beleg und Abhilfe zu jedem Befund](https://github.com/bitranox/lsdsk/blob/main/de/FINDINGS.md#was-es-findet).
+- Eine Aufrüstung planen: sehen, [welcher Steckplatz oder Anschluss frei ist und wie viel Bandbreite er hat](https://github.com/bitranox/lsdsk/blob/main/de/FINDINGS.md#wo-könnte-diese-karte-hin).
+- Vor dem Ziehen einer Platte prüfen, wofür sie gebraucht wird: [Startplatte, Einhängepunkte, Laufwerksbuchstaben, ZFS, LVM, RAID oder Verschlüsselung](https://github.com/bitranox/lsdsk/blob/main/de/FINDINGS.md#was-eine-platte-nutzt-und-was-not-mounted-bedeutet).
+- Sehen, ob ein Fehlerzähler noch steigt, indem Sie ihn [regelmäßig per Timer aufzeichnen](https://github.com/bitranox/lsdsk/blob/main/de/FINDINGS.md#eine-zahl-ist-keine-rate).
+- Einen Server mit einem Überwachungssystem beobachten, über [Exit-Codes und JSON-Ausgabe](https://github.com/bitranox/lsdsk/blob/main/de/COMMANDS.md).
+- Eine Maschine ansehen, auf der Sie sich nicht anmelden können: [dort eine Aufnahme machen lassen und sie hier abspielen](https://github.com/bitranox/lsdsk/blob/main/de/COMMANDS.md#befehle).
 
-Der Befehl unten benötigt lediglich `uv`; falls `uv` noch nicht installiert
-ist, dokumentiert [INSTALL.md](INSTALL.md#am-einfachsten-installieren-und-ausführen-mit-uv) den Einzeiler für Linux, macOS und Windows.
+## Was es tut
 
-Für die vollständige Auskunft führen Sie `lsdsk` am besten als root oder Administrator aus.
-Ohne Admin-Rechte fehlen SMART-Verschleiß, Fehlerzähler, die Erkennung
-physischer PCIe-Steckplätze, die Anschlusszahl der SATA-Controller und,
-unter Linux vor Kernel 6.9, was eine USB-Platte selbst kann.
-Die genaue Dokumentation dazu finden Sie unter [INSTALL.md](INSTALL.md#was-root-rechte-braucht).
+- Es ordnet jedes Laufwerk, auch USB-Laufwerke, unter seinem Controller und seinem PCIe- oder USB-Pfad ein.
+- Es zeigt, welche Geschwindigkeit jede Verbindung kann und mit welcher sie läuft.
+- Es liest SMART-Werte, Verschleiß, Temperatur und Fehlerzähler und zeigt, wie voll jedes Dateisystem ist.
+- Es hat eine [interaktive Ansicht mit neun Seiten](https://github.com/bitranox/lsdsk/blob/main/de/PAGES.md), einen
+  [gedruckten Bericht](https://github.com/bitranox/lsdsk/blob/main/de/REPORT.md) und für jedes Thema einen Befehl.
+- Es liest nur. Nichts, was es an ein Laufwerk oder einen Controller schickt, ändert dort etwas.
+- Es braucht weder `smartctl` noch `nvme` oder `lspci` und öffnet keine Netzwerkverbindung, außer Sie
+  schalten eine von [zwei Ausnahmen](https://github.com/bitranox/lsdsk/blob/main/de/SECURITY.md#unterprozesse-und-netzzugriff) ein.
+- Ohne root oder Administrator läuft es auch, aber dann
+  [fehlen SMART-Werte, Fehlerzähler und einige Angaben zu den Anschlüssen](https://github.com/bitranox/lsdsk/blob/main/de/INSTALL.md#was-root-rechte-braucht).
+  Die interaktive Ansicht fragt beim Start nach diesen Rechten.
+- In einem LXC-Container kann es diese Werte nicht lesen, auch nicht als root.
 
-Der Aufruf erfolgt am besten mit `uvx lsdsk@latest` - uv installiert dann die letzte, aktuellste Version in 
-einem virtuellen Environment - im restlichen Dokument verwenden wir zur besseren Lesbarkeit die Kurzform `lsdsk`.
+## Schnellstart
+
+[Installieren oder aktualisieren Sie zuerst uv](https://github.com/bitranox/lsdsk/blob/main/de/INSTALL.md#uv-installieren-oder-aktualisieren).
+lsdsk läuft mit Python 3.15, und uv bringt es mit.
 
 ```bash
-# als Administrator oder root ausführen für die vollständige Auskunft
-uvx lsdsk@latest          # die lsdsk-TUI
-uvx lsdsk@latest report   # einen gedruckten Bericht
-uvx lsdsk@latest --help   # weitere Hilfe
+uv tool install --managed-python --python 3.15 --compile-bytecode --exclude-newer "7 days" --exclude-newer-package "lsdsk=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" --exclude-newer-package "pwshpy=false" --exclude-newer-package "fake-winreg=false" --exclude-newer-package "lib-registry=false" lsdsk
 ```
 
-`uvx lsdsk@latest` öffnet am Terminal eine interaktive Ansicht mit einer Seite je Thema; 
-in eine Pipe oder eine Datei umgeleitet gibt es dieselben Daten als eine Seite aus: das Mainboard, 
-was defekt ist, den Controllerbaum, die Kennung jeder Platte, wie voll jedes Dateisystem ist, Verschleiß und Fehlerzähler, jedes SMART-Attribut,
-die PCIe-Steckplätze, und jeden Befund mit seiner Begründung.
+Die langen Optionen halten jedes Paket fern, das jünger als 7 Tage ist, ausgenommen die eigenen von
+lsdsk. [Die Installationsseite](https://github.com/bitranox/lsdsk/blob/main/de/INSTALL.md#lsdsk-installieren) erklärt jede einzelne.
 
-## Die TUI
+```bash
+lsdsk          # die interaktive Ansicht
+lsdsk report   # alles als Text auf einer Seite
+```
 
-Zifferntasten wechseln zwischen den Seiten, `Tab` schaltet weiter, und jede
-Seite ist zugleich ein Unterbefehl: `lsdsk health` gibt genau das aus, was
-Seite 4 zeigt.
+Der Bericht beginnt mit dem, was nicht stimmt. So sieht der Anfang bei einem Speicherserver aus:
 
-![Die interaktive Ansicht von lsdsk: neun Seiten, die wechselnde Baumdichte, die Detailtafel und eine Tabelle, die verschoben wird](../docs/media/lsdsk-demo.gif)
+```
+lsdsk <version>  linux-sas-hba   19 disks on 5 controllers
 
-Sieben der neun Seiten führen einen Cursor, und eine Tafel unter der Tabelle
-bietet Detailinformationen: jeder Wert, für den die Zeile keine Spalte
-hatte und die entsprechenden Befunde. [PAGES.md](PAGES.md) beschreibt alle neun Seiten im Detail.
+    PROBLEMS      7 warning   7 hint
+ !  /dev/nvme0n1  SAMSUNG MZVPV512HDGL-00000 logged 2 media errors
+ !  /dev/sdc      Samsung SSD 870 EVO 4TB has 99345 interface CRC errors
+ !  /dev/sdd      Samsung SSD 870 EVO 4TB has 2179485 interface CRC errors
+ !  /dev/sde      Samsung SSD 870 EVO 500GB has 430 interface CRC errors
+ !  /dev/sdj      Samsung SSD 870 EVO 4TB has 462640 interface CRC errors
+ !  /dev/sdl      Hitachi HDS722020ALA330 has 4 reallocated sectors
+                  and 8 more, run `lsdsk findings`
+```
 
-Über eine Pipe, oder in eine Datei oder mit dem Kommando `lsdsk report` gibt 
-das Programm stattdessen einen Text aus, mit den wichtigsten Befunden zuerst.
-Unter [REPORT.md](REPORT.md) finden Sie die Dokumentation zu diesem Report.
+## Skill für Claude Code
 
-## Rechte
-
-`lsdsk` läuft auch ohne Privilegien. Topologie, PCIe-Zustand,
-SATA-Fähigkeit und ausgehandelte Geschwindigkeit, SAS-Phy-Raten, die
-Verbindung einer USB-Platte, Kapazität, Controller-Firmware und
-NVMe-Temperatur werden sämtlich ohne erhöhte Rechte gelesen.
-
-Fünf Dinge brauchen jedoch root oder Administrator:
-
-- **SMART-Attribute und Verschleiß.**
-- **Die Fehlerzähler, also `trend` und `record`.**
-- **PCIe-Steckplatznummern und ob ein Anschluss ein echter Steckverbinder ist.**
-- **Das AHCI-Fähigkeitsregister**
-- **Unter Linux vor Kernel 6.9, was eine USB-Platte selbst kann.**
-
-In einem LXC- oder Proxmox-Container können diese Werte auch mit erhöhten Rechten nicht gelesen werden.
-
-
-## lsdsk bringt einen Skill für Claude Code mit
-
-Das Schwierige an einem Speicherbericht ist nicht, ihn zu lesen, sondern zu
-wissen, welche Befunde Eingriffe in das System nahelegen. lsdsk liefert dieses Urteilsvermögen
-als Claude-Code-Skill mit, damit ein Agent, der die Ausgabe liest, zu denselben
-Schlüssen kommt wie ein geübter Administrator.
+lsdsk bringt einen Skill für Claude Code mit. Damit kann Claude die Ausgabe lesen, sie erklären und
+sagen, bei welchen Befunden Sie handeln müssen. Das geht auch mit einer JSON-Datei von einer anderen
+Maschine, auf dem Server muss also kein Agent laufen.
 
 ```
 # in claude code
 /plugin marketplace add bitranox/lsdsk
-/plugin install lsdsk
+/plugin install lsdsk@lsdsk
 ```
-
-Der Skill zeigt und erklärt, was das Werkzeug nicht kann: dass ein CRC-Stand das Kabel ist
-und nie das Laufwerk; dass ein Verschleißwert nichts heißt ohne die Schwelle
-des Laufwerks selbst; dass ein Controller, den das Board begrenzt, zwei
-entgegengesetzte Abhilfen hat, je nachdem, ob ein schnellerer Anschluss
-existiert und nur belegt ist; und dass eine Steckplatznummer gegen das
-Mainboard-Handbuch gehalten wird, weil keine lesbare Quelle die Bauform angibt.
-`lsdsk` kann alle Werte auch als JSON exportieren und der Skill kann diese Daten dann
-auf einer anderen Maschine interpretieren. Niemand möchte schließlich einen Agenten
-direkt am Server laufen haben.
-
-
-## Installation
-
-```bash
-uvx lsdsk@latest       # ausführen, ohne zu installieren
-uv tool install lsdsk  # für den wiederholten Gebrauch installieren - in einem venv
-pip install lsdsk      # für Nostalgiker
-```
-
-Python 3.11 oder neuer, Linux oder Windows. Es ruft nichts auf - kein
-`smartmontools`, kein `nvme-cli`, kein `lspci` - und greift nicht aufs Netz zu, mit
-zwei Ausnahmen, die man einschalten muss: die optionale Graylog-Protokollsenke,
-und, nimmt man das Desktop-Verknüpfungs-Angebot auf einer Maschine ohne uv an,
-das Einrichten von uv vom offiziellen astral.sh-Installer nach ausdrücklicher
-Bestätigung, der das astral.sh-Skript unter Linux und macOS über `sh` und `curl`, unter
-Windows über PowerShell ausführt. Abgesehen von
-diesem Installer ist der einzige Prozess, den es startet, seine eigene Kopie mit
-erhöhten Rechten, wenn die interaktive Ansicht unter Windows über UAC nach
-Administratorrechten oder unter Linux und macOS über sudo nach Root-Rechten fragt. Seine eigenen Python-Abhängigkeiten stehen
-in `pyproject.toml`.
-
-Von der Hardware liest `lsdsk` nur die Zahlencodes eines Controllers, nicht seinen
-Namen. Mitgeliefert wird deshalb die PCI-Namensdatenbank. 
-Darum heißt ein Controller unter Linux und unter Windows gleich, 
-lsdsk zitiert die übersetzten Gerätenamen von Windows nicht. Die Lizenz der
-Datenbank steht in `NOTICE`.
-
-### Warum wir uv empfehlen: Schutz der Lieferkette
-
-Dieses Repository enthält eine `uv.lock`, die jede Abhängigkeit, transitive eingeschlossen, auf eine
-genaue Version und auf die Prüfsummen ihrer Dateien festlegt, mit einer Wartezeit, die
-Veröffentlichungen, die jünger sind, aus der Sperrdatei heraushält. CI installiert aus dieser
-Sperrdatei. Ein einfaches `pip install` nimmt dagegen von jeder Abhängigkeit die neueste
-Veröffentlichung, also erreicht einen eine Veröffentlichung, die eine Stunde vorher gekapert wurde.
-[INSTALL.md](INSTALL.md#warum-wir-uv-empfehlen-schutz-der-lieferkette) zeigt, wie man mit einer
-eigenen Wartezeit installiert oder genau den Stand ausführt, den CI testet.
-
-## Wie lsdsk arbeitet
-
-Unter Linux liest es sysfs und setzt `SG_IO`-ATA-Passthrough- und
-NVMe-Admin-Ioctls unmittelbar ab. Die Geschwindigkeit eines SATA-Anschlusses
-kommt aus dem Fähigkeitsregister des AHCI-Controllers. Die Verbindung einer
-USB-Platte kommt aus sysfs, und vor Kernel 6.9 die Fähigkeit des Laufwerks
-selbst aus einer Deskriptor-Anfrage über usbfs.
-Unter Windows verwendet es `SetupAPI` und `DeviceIoControl` über `ctypes`,
-ohne WMI und ohne PowerShell, und liest die Verbindung einer USB-Platte aus
-den Port-Abfragen ihres übergeordneten Hubs. Beide Plattformen erhalten dieselben
-Strukturen aus ATA IDENTIFY, ATA SMART und NVMe, ein einziger Satz Dekoder
-bedient also beide und wird auf jedem unterstützten Betriebssystem gegen
-Aufnahmen echter Hardware geprüft.
-
-Jeder Befehl, den lsdsk absetzt, ist ein Lesezugriff. Es schreibt also nie auf ein Gerät oder Controller.
 
 ## Dokumentation
 
-| Dokument                                                                          | Was es behandelt                                                                                               |
-|-----------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| [PAGES.md](PAGES.md)                                                              | Die neun Seiten und die Tastenbelegung                                                                         |
-| [REPORT.md](REPORT.md)                                                            | Der Bericht auf einer Seite                                                                                    |
-| [COMMANDS.md](COMMANDS.md)                                                        | Jeder Befehl und jede globale Option, der JSON-Umschlag und die Exit-Codes                                     |
-| [FINDINGS.md](FINDINGS.md)                                                        | Was es meldet, welchen Beleg jede Regel braucht                                                                |
-| [WHY.md](WHY.md)                                                                  | Das Problem, für das es geschrieben wurde, und die zwei Fälle, die man ohne es am leichtesten falsch beurteilt |
-| [INSTALL.md](INSTALL.md)                                                          | Installation, und was ohne Rechte geht gegenüber dem, was root braucht                                         |
-| [CONFIG.md](CONFIG.md)                                                            | Jeder Konfigurationsschlüssel, die Schichten und die Formen der Umgebungsvariablen                             |
-| [DEVELOPMENT.md](DEVELOPMENT.md)                                                  | Arbeit an lsdsk: die Prüfkette, die Testspuren, eine Aufnahme anlegen                                          |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                                                | Wie man eine Änderung vorschlägt                                                                               |
-| [SECURITY.md](SECURITY.md)                                                        | Eine Schwachstelle melden                                                                                      |
-| [CHANGELOG.md](../CHANGELOG.md)                                                   | Was sich geändert hat, und wann (English)                                                                      |
-| [docs/systemdesign/module_reference.md](../docs/systemdesign/module_reference.md) | Jedes Modul, die Schichtregel, die CLI-Befehle und die Exit-Codes (English)                                    |
-| [ai-transparency.md](ai-transparency.md)                                          | Wo ein KI-Assistent eingesetzt wurde, was auf echter Hardware geprüft ist und was nicht                        |
-| [ai-stance.md](ai-stance.md)                                                      | Warum das Projekt diese Haltung einnimmt                                                                       |
+- [Installation](https://github.com/bitranox/lsdsk/blob/main/de/INSTALL.md): installieren, aktualisieren und entfernen, die Desktop-Verknüpfung, was Root-Rechte braucht
+- [Die neun Seiten](https://github.com/bitranox/lsdsk/blob/main/de/PAGES.md): die interaktive Ansicht und ihre Tasten
+- [Der Bericht](https://github.com/bitranox/lsdsk/blob/main/de/REPORT.md): die gedruckte Seite, Abschnitt für Abschnitt
+- [Befehle](https://github.com/bitranox/lsdsk/blob/main/de/COMMANDS.md): jeder Befehl und jede Option, JSON-Ausgabe, Exit-Codes
+- [Befunde](https://github.com/bitranox/lsdsk/blob/main/de/FINDINGS.md): was lsdsk meldet und welchen Beleg jeder Befund braucht
+- [Konfiguration](https://github.com/bitranox/lsdsk/blob/main/de/CONFIG.md): jede Einstellung und wohin sie gehört
+- [Warum es lsdsk gibt](https://github.com/bitranox/lsdsk/blob/main/de/WHY.md): das Problem, für das es geschrieben wurde
+- [Sicherheit](https://github.com/bitranox/lsdsk/blob/main/de/SECURITY.md): eine Sicherheitslücke melden, Netzzugriff und Unterprozesse
+- [Changelog](https://github.com/bitranox/lsdsk/blob/main/CHANGELOG.md): was sich in jeder Version geändert hat (Englisch)
+- [KI-Transparenz](https://github.com/bitranox/lsdsk/blob/main/de/ai-transparency.md): wo KI eingesetzt wurde und was geprüft ist
+- [Haltung zu KI](https://github.com/bitranox/lsdsk/blob/main/de/ai-stance.md): warum das Projekt so arbeitet
+- [Beitragen](https://github.com/bitranox/lsdsk/blob/main/de/CONTRIBUTING.md): wie Sie eine Änderung vorschlagen und welche Hardware in den Tests fehlt
+- [Entwicklung](https://github.com/bitranox/lsdsk/blob/main/de/DEVELOPMENT.md): einen Checkout einrichten, die Tests ausführen, veröffentlichen
+- [Modulreferenz](https://github.com/bitranox/lsdsk/blob/main/docs/systemdesign/module_reference.md): die Architektur und jedes Modul (Englisch)
+
+Den Code erkunden: [Architekturdiagramm](https://gitdiagram.com/bitranox/lsdsk) (GitDiagram), [Fragen dazu stellen](https://deepwiki.com/bitranox/lsdsk) (DeepWiki). Beide stammen von der KI anderer Anbieter und können Fehler enthalten.
 
 ## Lizenz
 
-MIT.
+[MIT](https://github.com/bitranox/lsdsk/blob/main/LICENSE). lsdsk enthält eine gekürzte Kopie der PCI-ID-Datenbank (`pci.ids.gz`) des PCI ID
+Project, die unter der 3-Klausel-BSD-Lizenz steht. Siehe [NOTICE](https://github.com/bitranox/lsdsk/blob/main/NOTICE).

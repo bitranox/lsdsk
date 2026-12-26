@@ -1,206 +1,181 @@
-# lsdsk installieren
+# Installation
 
 [English](../INSTALL.md) | **Deutsch**
 
-Python 3.11 oder neuer, unter Linux oder Windows. Jede andere Plattform führt
-`--replay` gegen eine Aufnahme aus, die auf einer der beiden entstanden ist.
+lsdsk läuft unter Linux und Windows. Auf jedem anderen System, etwa macOS, kann es nur eine Aufnahme
+anzeigen, die auf einem der beiden entstanden ist (`lsdsk --replay FILE`). Zurück zur
+[README](README.md).
 
-## Am einfachsten: installieren und ausführen mit uv
+## uv installieren oder aktualisieren
 
-`uv` holt das passende Python und das Werkzeug selbst, eine Zeile genügt also
-für ein lauffähiges `lsdsk`, ohne dass vorher irgendetwas eingerichtet wird:
+uv installiert lsdsk und das Python, das es braucht. Installieren Sie zuerst uv:
 
 ```bash
-uvx lsdsk@latest                    # einmal ausführen, nichts installieren
-uv tool install lsdsk               # dauerhaft im PATH behalten
+# Linux und macOS
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-Falls Sie `uv` noch nicht haben: die Projektseite trägt den Einzeiler für Linux,
-macOS und Windows, <https://docs.astral.sh/uv/getting-started/installation/>
-(Projektstartseite: <https://docs.astral.sh/uv/>).
+```powershell
+# Windows
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
 
-Der Rest dieser Seite behandelt die anderen Wege: pipx und pip, ein Checkout,
-und ein Wheel auf einer Maschine, die keines von beidem hat.
-
-## Von PyPI ohne uv
+Sie haben uv schon? Dann aktualisieren Sie es:
 
 ```bash
-pipx install lsdsk                  # isoliert, im PATH
-pip install lsdsk                   # innerhalb einer virtuellen Umgebung
+uv self update
+```
+
+Lautet die Antwort "Self-update is only available for uv binaries installed via the standalone
+installation scripts", hat eine Paketverwaltung uv installiert. Aktualisieren Sie es dann dort, zum
+Beispiel mit `brew upgrade uv` oder `winget upgrade astral-sh.uv`.
+
+## lsdsk installieren
+
+lsdsk läuft mit Python 3.15. Sie müssen Python nicht selbst installieren, uv bringt 3.15 mit:
+
+```bash
+uv tool install --managed-python --python 3.15 --compile-bytecode --exclude-newer "7 days" --exclude-newer-package "lsdsk=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" --exclude-newer-package "pwshpy=false" --exclude-newer-package "fake-winreg=false" --exclude-newer-package "lib-registry=false" lsdsk
+```
+
+Das installiert lsdsk in eine eigene Umgebung und fügt einen Befehl hinzu, `lsdsk`. Jede der Optionen
+hat ihren Grund:
+
+- `--managed-python --python 3.15` nimmt das uv-eigene Python 3.15, gleich welches Python auf der
+  Maschine ist. Ohne diese Angabe nimmt uv womöglich ein älteres Python und installiert dann eine alte
+  Version von lsdsk, ohne es Ihnen zu sagen.
+- `--exclude-newer "7 days"` ist eine Wartezeit. uv überspringt jede Veröffentlichung, die jünger als
+  7 Tage ist, bei allen Paketen, die lsdsk braucht. So bleibt Zeit, eine gekaperte Veröffentlichung zu
+  finden und zu entfernen, bevor sie bei Ihnen ankommt.
+- `--exclude-newer-package "NAME=false"` nimmt lsdsk und die Pakete desselben Autors von der Wartezeit
+  aus, damit ein neues lsdsk sofort verfügbar ist.
+- `--compile-bytecode` kompiliert die Python-Dateien schon bei der Installation. lsdsk wird oft als
+  root ausgeführt. Ohne diese Option hinterlässt root in Ihrer Installation Dateien, die Sie nicht
+  löschen können, und die nächste Aktualisierung oder Deinstallation kann mit "Permission denied"
+  scheitern.
+
+Findet die Shell `lsdsk` danach nicht, führen Sie dies aus und öffnen ein neues Terminal:
+
+```bash
+uv tool update-shell
+```
+
+Prüfen Sie die Installation:
+
+```bash
 lsdsk --version
+lsdsk
 ```
 
-`uv tool upgrade lsdsk` bringt eine uv-Installation auf die aktuelle Version,
-`pipx upgrade lsdsk` tut dasselbe für eine mit pipx.
-
-Die Installation legt ein Konsolenskript an, `lsdsk`.
-
-## Warum wir uv empfehlen: Schutz der Lieferkette
-
-Dieses Repository enthält eine `uv.lock`. Sie legt jedes Paket, das das Projekt braucht,
-transitive Abhängigkeiten eingeschlossen, auf eine genaue Version und auf die Prüfsummen der
-Dateien dieser Version fest. Die Einstellung `exclude-newer` unter `[tool.uv]` in
-`pyproject.toml` fügt eine Wartezeit hinzu: uv lässt jede Veröffentlichung, die jünger ist, aus
-der Sperrdatei heraus. CI installiert aus der Sperrdatei, also erreicht eine gekaperte
-Veröffentlichung, die innerhalb der Wartezeit wieder zurückgezogen wird, unsere Builds nie, und
-eine Datei mit falscher Prüfsumme wird abgewiesen.
-
-Dieser Schutz bleibt in diesem Repository. Das installierbare Paket gibt für seine Abhängigkeiten
-nur Untergrenzen an (`>=`), also nimmt ein einfaches `pip install` von jeder transitiven
-Abhängigkeit die neueste Veröffentlichung im Moment des Aufrufs. Wurde eine davon eine Stunde
-vorher gekapert, bekommt man die gekaperte Version. `pipx install` und `uv tool install` ohne
-Optionen tun dasselbe.
-
-Um das Kommandozeilenwerkzeug mit einer eigenen Wartezeit zu installieren (uv überspringt dann
-jede Veröffentlichung, die jünger als 7 Tage ist, transitive eingeschlossen), oder um genau den
-Stand auszuführen, den unsere CI testet:
+### Ohne Installation ausprobieren
 
 ```bash
-uv tool install --exclude-newer "7 days" lsdsk
-git clone https://github.com/bitranox/lsdsk.git && cd lsdsk && uv sync --locked && uv run lsdsk --help
+uvx --managed-python --python 3.15 --exclude-newer "7 days" --exclude-newer-package "lsdsk=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" --exclude-newer-package "pwshpy=false" --exclude-newer-package "fake-winreg=false" --exclude-newer-package "lib-registry=false" lsdsk@latest
 ```
 
-Wer lsdsk im eigenen Projekt als Abhängigkeit nutzt, gibt diesem Projekt dieselbe Wartezeit (hier
-als Beispiel 7 Tage) und committet die `uv.lock`, die `uv add lsdsk` schreibt:
+Das öffnet die interaktive Ansicht und lässt keinen Befehl zurück. Hängen Sie einen Befehl wie
+`report` an das Ende der Zeile, um stattdessen diesen auszuführen.
 
-```toml
-[tool.uv]
-exclude-newer = "7 days"
-```
-
-## Aus einem Checkout
-
-Für die Arbeit an lsdsk selbst, oder um eine Fassung zu fahren, die nicht
-veröffentlicht ist.
+## Aktualisieren
 
 ```bash
-git clone https://github.com/bitranox/lsdsk.git
-cd lsdsk
-uv sync                      # oder: python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/lsdsk --version
+uv tool upgrade lsdsk
 ```
 
-`uv sync` legt `.venv` an und installiert das Projekt. `dev` ist ein Extra und
-keine Dependency-Group, die Test- und Lint-Werkzeuge kommen also erst mit
-`uv sync --extra dev`. Das Konsolenskript landet unter `.venv/bin/lsdsk`
-(unter Windows `.venv\Scripts\lsdsk.exe`).
+Die Python-Version und die Wartezeit, mit denen Sie installiert haben, bleiben erhalten.
 
-Um es für den täglichen Gebrauch in den PATH zu legen:
+In zwei Fällen reicht das nicht:
 
-```bash
-uv tool install .            # aus dem Checkout-Verzeichnis heraus
-lsdsk --version
-```
+- **Es meldet "Nothing to upgrade", aber es gibt eine neuere Version.** lsdsk wurde mit einem älteren
+  Python installiert. Führen Sie die [Installationszeile](INSTALL.md#lsdsk-installieren) noch einmal aus. Sie
+  ersetzt die Installation.
+- **Es scheitert mit "Permission denied".** Dateien in der Installation gehören root. Holen Sie sie
+  sich unter Linux und macOS zurück und führen Sie die [Installationszeile](INSTALL.md#lsdsk-installieren) noch
+  einmal aus:
 
-## Aus einem Wheel
-
-Nützlich für eine Maschine ohne Checkout, was der übliche Weg auf einen Server
-ist:
-
-```bash
-make build                   # schreibt dist/lsdsk-<version>-py3-none-any.whl
-```
-
-Dann auf der Zielmaschine:
-
-```bash
-uv tool install ./lsdsk-<version>-py3-none-any.whl
-# oder, ohne irgendetwas dauerhaft zu installieren:
-uv run --with ./lsdsk-<version>-py3-none-any.whl lsdsk
-```
-
-`pip install ./lsdsk-<version>-py3-none-any.whl` tut in einer virtuellen
-Umgebung dasselbe.
+  ```bash
+  sudo chown -R "$(id -un)" "$(uv tool dir)/lsdsk"
+  ```
 
 ## Was Root-Rechte braucht
 
-lsdsk läuft ohne Privilegien und sagt, was das kostet. Topologie,
-Verbindungsgeschwindigkeiten, Kapazität und Firmware werden ohne jedes Recht
-gelesen. Vier Dinge brauchen root oder Administrator: die SMART-Attribute und
-der Verschleiß, die Fehlerzähler, die `trend` und `record` verwenden, die
-Erkennung physischer PCIe-Steckplätze, und das AHCI-Fähigkeitsregister, aus dem
-ein SATA-Controller seine Anschlussgeschwindigkeit und die Zahl freier
-Anschlüsse bekommt. Unter Linux vor Kernel 6.9 kommt ein fünftes dazu: was eine
-USB-Platte selbst kann, das ältere Kernel nur über usbfs veröffentlichen. Ohne sie lesen die betroffenen Spalten `-`, und der Kopf der
-Ausgabe sagt es.
+lsdsk läuft ohne besondere Rechte. Topologie, Zustand der PCIe-Verbindungen, SATA-Fähigkeit und
+ausgehandelte Geschwindigkeit, SAS-Linkraten, die Verbindung einer USB-Platte, Kapazität,
+Controller-Firmware und NVMe-Temperatur kann unter Linux jeder Benutzer lesen. Root, oder unter
+Windows Administrator, brauchen:
 
-Das Lesen der Zähler braucht root, ein geplantes `lsdsk record` gehört also in
-die crontab von root oder in einen systemd-Timer, nicht in die eines Benutzers.
+- SMART-Werte und Verschleiß
+- die Fehlerzähler und damit `lsdsk trend` und `lsdsk record`
+- PCIe-Steckplatznummern und ob ein Anschluss ein echter Steckverbinder ist
+- das AHCI-Fähigkeitsregister, aus dem die Anschlussgeschwindigkeit und die Zahl der Anschlüsse eines
+  SATA-Controllers kommen
+- unter Linux vor Kernel 6.9: was eine USB-Platte selbst kann
+- unter Windows: die Verbindungsgeschwindigkeit eines SATA-Laufwerks und wie zerstückelt der freie
+  Platz eines Volumes ist
 
-## Eine Installation prüfen
+Was nicht gelesen werden konnte, erscheint als `-`, und die Ausgabe sagt, was fehlt.
+
+Die interaktive Ansicht fragt beim Start nach diesen Rechten. Bei jedem anderen Befehl müssen Sie sie
+selbst geben. Unter Linux:
 
 ```bash
-lsdsk --version                     # gibt die Version aus
-lsdsk --help                        # listet jeden Befehl
-lsdsk                               # liest diese Maschine
+sudo "$(command -v lsdsk)" report
 ```
+
+Ein einfaches `sudo lsdsk` scheitert oft, weil sudo nicht in dem Ordner sucht, in den uv installiert.
+Unter Windows öffnen Sie das Terminal als Administrator.
+
+Ein geplantes `lsdsk record` gehört in die crontab von root oder in einen systemd-Timer des Systems.
+Schreiben Sie dort den vollständigen Pfad hin, den `command -v lsdsk` ausgibt.
+
+In einem LXC-Container lassen sich die meisten dieser Werte nicht lesen, auch nicht als root.
 
 ## Desktop-Verknüpfung
 
-lsdsk kann eine Desktop-Verknüpfung anlegen, die es startet, damit man den
-Befehl nicht jedes Mal eintippen muss. Die interaktive Ansicht bietet eine an,
-wenn man lsdsk das erste Mal an einem Terminal ausführt, und man kann sie auch
-ausdrücklich anfordern:
-
 ```bash
-lsdsk install-shortcut              # die Verknüpfung für diese Plattform schreiben
-lsdsk install-shortcut --install-uv # und uv zuerst einrichten, wenn keines da ist
+lsdsk install-shortcut
 ```
 
-Die Verknüpfung kommt in den Desktop-Ordner, und lsdsk legt diesen Ordner nie
-selbst an: Auf einem Konto ohne einen, etwa einem Server ohne grafische
-Oberfläche, bietet die interaktive Ansicht keine Verknüpfung an, und
-`lsdsk install-shortcut` lehnt ab und nennt den Ordner, nach dem es gesucht hat.
-Unter Linux ist das der Ordner, den der Desktop in `~/.config/user-dirs.dirs`
-einträgt (`~/Schreibtisch` auf einem deutschen Desktop), und `~/Desktop`, wo er
-keinen einträgt.
+Das legt eine Desktop-Verknüpfung an, die lsdsk startet. Auch die interaktive Ansicht bietet eine an,
+wenn sie an einem Terminal läuft und keine findet. Startet eine Verknüpfung lsdsk nicht mehr, führen
+Sie den Befehl noch einmal aus, um sie zu ersetzen.
 
-Unter Linux schreibt es einen `.desktop`-Eintrag (auf den Desktop und ins
-Anwendungsmenü), unter macOS eine `.command`-Datei und unter Windows eine
-`.lnk`-Verknüpfung (auf den Desktop und ins Startmenü). Die Windows-Verknüpfung
-startet lsdsk als Administrator: Windows fragt einmal über die
-Benutzerkontensteuerung, bevor lsdsk startet, und die Ansicht öffnet sich in
-diesem einen Fenster; bricht man die Abfrage ab, startet nichts. Unter Windows
-ist der Desktop der Ordner, den Windows für das Konto angibt, auch ein nach
-OneDrive verschobener. Wo `uvx`
-vorhanden ist, startet die Verknüpfung lsdsk darüber,
-mit derselben 7-Tage-Wartezeit, die das Projekt festlegt, so bekommt ein Start
-vom Desktop den Lieferkettenschutz, den ein einfacher `uvx`-Lauf hätte. (Ist nur
-ein ganz normal installiertes `lsdsk` im PATH, startet sie dieses stattdessen.)
-Der `uvx`-Aufruf sieht so aus:
+- **Linux:** eine `.desktop`-Datei auf dem Desktop und im Anwendungsmenü. Der Desktop-Ordner ist der,
+  den `~/.config/user-dirs.dirs` nennt, auf einem deutschen Desktop zum Beispiel `~/Schreibtisch`,
+  oder `~/Desktop`, wenn dort keiner genannt ist.
+- **Windows:** eine `.lnk`-Datei auf dem Desktop und im Startmenü. Sie startet lsdsk als
+  Administrator, Windows fragt also einmal nach, bevor lsdsk sich öffnet. Brechen Sie ab, startet
+  nichts. Der Desktop ist der Ordner, den Windows für Ihr Konto nennt, auch wenn er in OneDrive liegt.
+- **macOS:** eine `.command`-Datei auf dem Desktop.
+
+lsdsk legt den Desktop-Ordner nie selbst an. Gibt es keinen, etwa auf einem Server, bietet die
+interaktive Ansicht keine Verknüpfung an, und `lsdsk install-shortcut` bricht ab und nennt den Ordner,
+nach dem es gesucht hat.
+
+Ist `uvx` vorhanden, startet die Verknüpfung lsdsk mit derselben Python-Version und derselben
+Wartezeit wie oben:
 
 ```bash
-uvx --exclude-newer "7 days" --exclude-newer-package <owned-package>=false lsdsk@latest
+uvx --managed-python --python 3.15 --exclude-newer "7 days" --exclude-newer-package "lsdsk=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" --exclude-newer-package "pwshpy=false" --exclude-newer-package "fake-winreg=false" --exclude-newer-package "lib-registry=false" lsdsk@latest
 ```
 
-mit einem `--exclude-newer-package <name>=false` je Paket, das lsdsk in seiner
-Abhängigkeits-Hülle besitzt, was diese von der Wartezeit ausnimmt, damit eine
-neue lsdsk-Veröffentlichung nicht zurückgehalten wird.
+Findet sich nur ein installiertes `lsdsk`, startet die Verknüpfung dieses.
 
-Hat die Maschine kein uv, gibt es noch nichts, was die Verknüpfung starten
-könnte. Um uv selbst einzurichten (neueste Version), führen Sie den offiziellen
-astral.sh-Installer aus:
+Fehlt beides auf der Maschine, installiert `lsdsk install-shortcut --install-uv` zuerst uv mit dem
+offiziellen Installer von astral.sh, in einer festen Version. Die interaktive Ansicht bietet dasselbe
+an und fragt, bevor sie etwas installiert.
 
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh                                       # Linux und macOS
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"    # Windows
-```
-
-Mit `--install-uv`, oder wenn man das interaktive Angebot annimmt, richtet lsdsk
-uv aus demselben offiziellen Installer für Sie ein, erst nach ausdrücklicher
-Bestätigung. Die eigene Einrichtung von lsdsk legt eine bekannte uv-Version fest,
-statt die jeweils neueste zu holen, der Befehl, den lsdsk ausführt, nennt also
-eine feste Version, während die Zeile oben der neuesten folgt. Setzen Sie
-`display.offer_desktop_shortcut = false`, um das interaktive Angebot abzuschalten
-(siehe [CONFIG.md](CONFIG.md)).
+Soll die interaktive Ansicht keine Verknüpfung anbieten, setzen Sie
+`display.offer_desktop_shortcut = false` (siehe [CONFIG.md](CONFIG.md#display---anordnung-und-farbe)).
 
 ## Deinstallieren
 
 ```bash
-uv tool uninstall lsdsk             # oder: pipx uninstall lsdsk / pip uninstall lsdsk
+uv tool uninstall lsdsk
 ```
 
-Konfiguration und Zählerverlauf bleiben liegen. Entfernen Sie sie von Hand, wenn
-Sie sie loswerden wollen: `lsdsk config` gibt aus, woher die Konfiguration
-geladen wurde, und `lsdsk record --format json` nennt unter `store` den Pfad des
-Verlaufsspeichers.
+Die Konfiguration, der Zählerverlauf und eine Desktop-Verknüpfung bleiben dabei liegen. Wollen Sie
+auch diese entfernen, sehen Sie vor dem Deinstallieren nach, wo sie sind: `lsdsk config` zeigt, aus
+welcher Datei jede Einstellung kommt, und `lsdsk record --format json` nennt unter `store` die Datei
+des Verlaufs. Läufe als root unter Linux führen ihren Verlauf in `/var/lib/lsdsk`. Löschen Sie die
+Verknüpfung von Hand vom Desktop und aus dem Menü.
