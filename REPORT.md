@@ -7,8 +7,9 @@
 Nothing has to be selected and no subcommand has to be guessed, so
 somebody who does not yet know what is wrong does not have to know what to ask
 for. What is wrong comes first, so stopping after the first screen still shows
-everything actionable, and each command in the table below is one section of the
-same report for when you already know which one you want.
+everything actionable, and each section is also a command of
+its own, listed in [COMMANDS.md](COMMANDS.md#commands), for when you already know
+which one you want.
 
 ```
 lsdsk <version>  linux-sas-hba   19 disks on 5 controllers

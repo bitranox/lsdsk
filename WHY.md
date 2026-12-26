@@ -13,8 +13,8 @@ has failed, and the picture goes cloudy exactly when it needs to be sharp:
 - How are the others on the same controller doing?
 - Is everything running at the link speed it should be?
 - Where could another drive go, and is there bandwidth to feed it?
-- any potential cabling or tray problems like CRC Errors otherwise unnoticed?
-- SMART Status? 
+- Is a cable or a tray causing CRC errors that nobody noticed?
+- What does SMART say?
 
 Every answer is somewhere in `lspci`, `lsblk`, `smartctl` and `nvme`, in four
 formats that agree on nothing, and you assemble it by hand at the worst possible
@@ -71,5 +71,6 @@ That restraint is the feature, not good manners. A tool that only ever escalates
 teaches you to ignore it. One that tells you when not to worry is worth
 believing on the day it says replace this drive.
 
-In the same spirit, it publishes a list of what it cannot know. Read it
-before you quote any of its numbers at your manager.
+In the same spirit, there is a list of
+[what it cannot tell you](skills/lsdsk/SKILL.md#what-it-cannot-tell-you-so-do-not-assert-it).
+Read it before you quote any of its numbers at your manager.

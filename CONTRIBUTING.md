@@ -6,9 +6,9 @@ Thanks for helping improve **lsdsk**. The sections below summarise the day-to-da
 
 ## 1. Workflow Overview
 
-1. Fork and branch -- use short, imperative branch names (`feature/cli-extension`, `fix/codecov-token`).
-2. Make focused commits -- keep unrelated refactors out of the same change.
-3. Run `make test` locally before pushing (see the automation note below).
+1. Fork and branch. Use short, imperative branch names (`feature/cli-extension`, `fix/codecov-token`).
+2. Make focused commits. Keep unrelated refactors out of the same change.
+3. Run `make test` locally before pushing (see [Commits & Pushes](#2-commits--pushes)). A pull request starts no CI run, so this is the check that counts.
 4. Update documentation and changelog entries that are affected by the change.
 5. Open a pull request referencing any relevant issues.
 

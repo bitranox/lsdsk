@@ -70,7 +70,7 @@ reboots, power cycles and reinstalls, and the host cannot clear it. That is what
 makes it trustworthy and also what makes it nearly useless on its own: it says
 how much damage there has ever been, never when.
 
-Two drives on one machine here make the point. Both are the same model, both
+Two drives in one server make the point. Both are the same model, both
 report hundreds of thousands of interface CRC errors. One gained sixteen
 thousand of them in fifteen hours. The other has not gained one, and its own
 lifetime rate says a couple of hundred should have appeared in that time. The
@@ -101,7 +101,7 @@ The last two rows are the part worth arguing about. Silence only counts as
 evidence when the drive's own history says errors should have turned up: at 430
 errors over ten thousand hours, fifteen quiet hours prove nothing and the tool
 says so rather than implying the drive is fine. A fixed rule cannot do that, and
-a fixed one-week rule refuses every drive on this machine including the one
+a fixed one-week rule would refuse every drive in this table, including the one
 whose fault is provably over.
 
 The record feeds itself. Any ordinary run stores one reading when the drives'
@@ -143,8 +143,8 @@ red.
 
 One consequence worth knowing if you alert on the exit code: a fault the record
 proves is over is downgraded to a hint, and a hint is not counted as actionable.
-A host whose only complaint was a long-dead cable fault moves from exit `1` to
-exit `0`. That is the right answer, and it is a change if you gate a cron on it.
+So a host whose only complaint is a long-dead cable fault exits `1` until the
+record proves it, and `0` from then on.
 
 ## Where could this card go
 
@@ -168,7 +168,7 @@ the part, so it reads as the vendor and device the hardware reports itself as.
 
 It does not say whether a port is an M.2 socket or a card slot, and that is
 deliberate. The firmware slot table is the only thing carrying form factor, and
-on three boards measured here it named no M.2 socket at all while getting most
+on the three boards it was compared on it named no M.2 socket at all while getting most
 of its bus addresses wrong. The view carries the board's own slot number
 instead, which you match against the manual. Unused bandwidth is reported
 whether or not a move can be proposed, because the figure is measured either

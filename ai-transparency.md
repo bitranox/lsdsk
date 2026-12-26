@@ -72,8 +72,9 @@ Not checked:
 
 - On Windows, no field-by-field comparison against `smartctl`, as was done on Linux. And no
   Windows PCIe bridge capability at all, because Windows publishes none for a bridge, so a slow
-  link there is reported without being blamed on its port. The other Windows captures here are
-  virtual machines.
+  link there is reported without being blamed on its port. Of the other committed Windows
+  captures, `windows-chipset-switch` comes from a physical machine, and `windows-ahci` and
+  `windows-storage-spaces` come from virtual machines.
 - No SAS expander and no hardware RAID controller. That hardware was not available.
 
 ## Checking it yourself
@@ -91,4 +92,5 @@ helped them do it faster. If something here is wrong, it is theirs to answer for
 
 ## License and attribution
 
-MIT, as with the rest of the project. Attribution belongs to the human author.
+MIT, as with the rest of the project. The PCI ID database it ships is under the 3-clause BSD
+License, see [NOTICE](NOTICE). Attribution belongs to the human author.
