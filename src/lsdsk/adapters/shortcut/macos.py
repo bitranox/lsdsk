@@ -19,7 +19,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lsdsk.adapters.atomicfile import replace_atomically
-from lsdsk.adapters.shortcut.probe import probe
 from lsdsk.domain.shortcut import ShortcutWritten
 
 if TYPE_CHECKING:
@@ -52,11 +51,11 @@ class MacosDesktopShortcut:
 
     def has_desktop(self) -> bool:
         """Whether the Desktop folder exists; it is never created here."""
-        return probe(self.desktop_dir().is_dir)
+        return self.desktop_dir().is_dir()
 
     def exists(self) -> bool:
         """Whether the Desktop already carries the launcher."""
-        return probe((self.desktop_dir() / _FILENAME).is_file)
+        return (self.desktop_dir() / _FILENAME).is_file()
 
     def no_desktop_reason(self) -> str:
         """Why there is no desktop: on macOS only a missing ``~/Desktop``."""

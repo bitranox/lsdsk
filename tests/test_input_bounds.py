@@ -2143,8 +2143,8 @@ def test_diagnosing_a_machine_at_the_input_ceiling_does_not_cost_minutes() -> No
     Measured here on this shape, 3200 drives on 200 controllers: 58.1 seconds
     before, 0.16 after. The ceiling below is sixty times that and a sixth of
     the old cost. Read the margin against the coverage tracer, not the bare
-    figure: CI runs this under it, and on Python 3.12 and 3.13 (the C tracer,
-    not ``sys.monitoring``) the same shape costs 0.9 to 1.2 seconds here. A
+    figure: CI runs this under it, and with the C tracer (not
+    ``sys.monitoring``) the same shape costs 0.9 to 1.2 seconds here. A
     constant-factor slowdown elsewhere in the domain eats that margin long
     before it shows in a local run - a sanitiser that walked a range table per
     character took it to 10 seconds on CI while the plain figure read 0.7.
@@ -2204,12 +2204,12 @@ def test_cleaning_an_ordinary_character_costs_a_lookup_not_a_walk_through_a_tabl
     alone run to hundreds of characters per drive. Testing a code point against
     a list of Unicode ranges made every ordinary letter walk the whole list, and
     the input-ceiling diagnosis above went from 0.12s to 0.9s - under the
-    coverage tracer on Python 3.12 and 3.13 that is 7 to 10 seconds, which is
+    C coverage tracer that is 7 to 10 seconds, which is
     where the clock arm above started failing on CI.
 
     Counted rather than timed, so it holds on every runner: 6 steps a
     character for ``device_text`` and 12 for ``visible_text`` with a set lookup,
-    45 and 51 or more with the walk, on 3.11 and on 3.14 alike.
+    45 and 51 or more with the walk.
     """
     from workcount import work_to_run
 

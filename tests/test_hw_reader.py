@@ -253,7 +253,7 @@ def test_a_phys_port_link_is_read_as_the_name_of_the_port_it_leads_to(tmp_path: 
 
 @pytest.mark.os_posix
 def test_a_phys_port_link_behind_an_unreadable_directory_is_no_port_rather_than_an_error(tmp_path: Path) -> None:
-    """EACCES is re-raised by ``Path.is_symlink`` before Python 3.14; the reader reads it as no link."""
+    """A link the account may not look at is read as no link."""
     device = _sas_phy_with_port_link(tmp_path)
     device.chmod(0o000)
     try:
@@ -288,7 +288,7 @@ def test_a_cpuinfo_naming_the_hypervisor_flag_is_read(tmp_path: Path) -> None:
 
 @pytest.mark.os_posix
 def test_a_block_device_whose_directory_cannot_be_searched_costs_only_its_own_reading(sysfs: Path) -> None:
-    """Before Python 3.14 ``Path.exists`` re-raises EACCES, which aborted the whole scan."""
+    """A refused ``stat`` is about that one device, so it must not end the scan."""
     import os
 
     if os.geteuid() == 0:
@@ -305,7 +305,7 @@ def test_a_block_device_whose_directory_cannot_be_searched_costs_only_its_own_re
 
 @pytest.mark.os_posix
 def test_a_pci_device_whose_directory_cannot_be_searched_costs_only_its_own_reading(tmp_path: Path) -> None:
-    """``Path.is_symlink`` on its ``driver`` link re-raised EACCES before Python 3.14."""
+    """A refused look at its ``driver`` link is about that one device, so it must not end the scan."""
     import os
 
     if os.geteuid() == 0:

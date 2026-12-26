@@ -33,7 +33,6 @@ import importlib
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple, Protocol, TypedDict, Unpack, cast
 
-from lsdsk.adapters.shortcut.probe import probe
 from lsdsk.domain.shortcut import SHORTCUT_COMMENT, ShortcutWritten
 
 if TYPE_CHECKING:
@@ -167,12 +166,12 @@ class WindowsDesktopShortcut:
     def has_desktop(self) -> bool:
         """Whether Windows names a Desktop folder and it exists; it is never created here."""
         desktop = self.desktop_dir()
-        return desktop is not None and probe(desktop.is_dir)
+        return desktop is not None and desktop.is_dir()
 
     def exists(self) -> bool:
         """Whether the Desktop already carries the shortcut."""
         desktop = self.desktop_dir()
-        return desktop is not None and probe((desktop / _FILENAME).is_file)
+        return desktop is not None and (desktop / _FILENAME).is_file()
 
     def no_desktop_reason(self) -> str:
         """Why there is no desktop: a failed lookup, no folder named, or a named folder that is missing."""
@@ -208,7 +207,7 @@ class WindowsDesktopShortcut:
         if not launch:
             raise ShortcutWriteError(errno.EINVAL, "a shortcut needs a command to run, and the launch is empty")
         desktop = self.desktop_dir()
-        if desktop is None or not probe(desktop.is_dir):
+        if desktop is None or not desktop.is_dir():
             raise FileNotFoundError(errno.ENOENT, self.no_desktop_reason(), str(desktop) if desktop else None)
         fields = ShortcutFields(
             target=launch[0],
@@ -234,7 +233,7 @@ class WindowsDesktopShortcut:
         menu, error = self._known_folder(lambda folders: folders.PROGRAMS)
         if error is not None:
             return f"the shortcut is on the Desktop, but Windows could not name the Start menu folder: {error}"
-        if menu is None or not probe(menu.is_dir):
+        if menu is None or not menu.is_dir():
             return None
         try:
             self._write(menu / _FILENAME, fields)

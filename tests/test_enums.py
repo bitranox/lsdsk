@@ -71,12 +71,12 @@ def test_the_domain_declares_the_enums_this_check_walks() -> None:
 @pytest.mark.os_agnostic
 @pytest.mark.parametrize("declared", _str_enums(), ids=lambda declared: declared.__name__)
 def test_a_members_string_form_is_its_value_not_its_name(declared: type[enum.StrEnum]) -> None:
-    """An interpolated member must write its value, on every supported Python.
+    """An interpolated member must write its value, never its name.
 
-    This is the form that moved: ``f"{member}"`` gives the VALUE on 3.10 and
-    ``CLASS.NAME`` on 3.11+ for a plain ``Enum``, and a member reaching a key, a
-    filename, a log line or a rendered cell by interpolation is the way that
-    difference corrupts data rather than raising. ``.value`` equality cannot see
+    ``f"{member}"`` gives ``CLASS.NAME`` for a ``(str, Enum)`` class and the value
+    for a ``StrEnum``, and a member reaching a key, a filename, a log line or a
+    rendered cell by interpolation is the way that difference corrupts data
+    rather than raising. ``.value`` equality cannot see
     it, because it never interpolates.
     """
     for member in declared:

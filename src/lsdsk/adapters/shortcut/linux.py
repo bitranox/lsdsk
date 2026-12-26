@@ -33,7 +33,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lsdsk.adapters.atomicfile import replace_atomically
-from lsdsk.adapters.shortcut.probe import probe
 from lsdsk.adapters.textfile import read_text_bounded
 from lsdsk.domain.errors import ConfigurationError
 from lsdsk.domain.shortcut import SHORTCUT_COMMENT, ShortcutWritten
@@ -132,7 +131,7 @@ class LinuxDesktopShortcut:
         """
         self._applications_dir()
         desktop = self.desktop_dir()
-        return probe(desktop.is_dir) and desktop != Path.home()
+        return desktop.is_dir() and desktop != Path.home()
 
     def exists(self) -> bool:
         """Whether the Desktop already carries the shortcut.
@@ -140,7 +139,7 @@ class LinuxDesktopShortcut:
         Raises:
             RelativeXdgDirectoryError: The Desktop is named by a relative XDG directory.
         """
-        return probe((self.desktop_dir() / _FILENAME).is_file)
+        return (self.desktop_dir() / _FILENAME).is_file()
 
     def no_desktop_reason(self) -> str:
         """Why there is no desktop: a missing folder, or a setting that names home itself.

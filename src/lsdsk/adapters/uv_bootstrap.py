@@ -109,10 +109,8 @@ def executable_on_path(
     an executable planted in the folder lsdsk was started from would become that
     target. Only an absolute directory names the same file wherever lsdsk runs,
     so each one is looked in directly, for the name and, on Windows, the name
-    plus each ``PATHEXT`` suffix. ``which`` is not asked: handed a name that
-    carries a directory, Python 3.11 checks it exactly as written and finds no
-    ``uvx.exe`` for ``uvx``, and handed the directory as ``path`` it searches the
-    current directory on Windows again.
+    plus each ``PATHEXT`` suffix. ``which`` is not asked: handed the directory as
+    ``path`` it searches the current directory on Windows again.
 
     Args:
         name: The executable's bare name, such as ``uvx``.
@@ -155,16 +153,12 @@ def _absolute_entries(search: str) -> list[str]:
 def _executable_in(directory: Path, names: Sequence[str]) -> Path | None:
     """The first of ``names`` that is an executable file in ``directory``, or ``None``.
 
-    A directory this account cannot enter answers ``None`` rather than raising:
-    before Python 3.14 ``Path.is_file`` re-raises a refused ``stat``.
+    A directory this account cannot enter answers ``None``.
     """
     for candidate in names:
         path = directory / candidate
-        try:
-            if path.is_file() and os.access(path, os.X_OK):
-                return path
-        except OSError:
-            continue
+        if path.is_file() and os.access(path, os.X_OK):
+            return path
     return None
 
 

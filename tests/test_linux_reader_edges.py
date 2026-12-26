@@ -1,8 +1,7 @@
 """Four edges of the Linux reading that answered wrong rather than "not read".
 
-* A ``/sys/block`` link that loops makes ``Path.resolve()`` raise
-  ``RuntimeError`` on Python 3.11 and 3.12 - not ``OSError`` - and that escaped
-  the virtual-device check and ended the scan.
+* A ``/sys/block`` link that loops resolves to nothing, and that must neither end
+  the scan nor make the device read as a virtual one.
 * A mount or swap source naming a CHARACTER device (``/dev/null``, ``/dev/fuse``)
   has an ``st_rdev`` too, so it was recorded as a block device number and could
   join a mount to whatever disk shares it.

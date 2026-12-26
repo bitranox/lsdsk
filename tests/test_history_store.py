@@ -707,8 +707,8 @@ def _collections_inside(scope: Callable[[CodeType], bool], action: Any) -> int:
 
     Scoped by frame rather than by the whole `action`, because a collection the
     interpreter scheduled earlier runs at the next point it checks, which can be
-    the very line that enters the pause: on Python 3.11 to 3.13 one did, at
-    ``with _collector_paused():``, with the collector still enabled.
+    the very line that enters the pause, ``with _collector_paused():``, with the
+    collector still enabled.
     """
     started = 0
 

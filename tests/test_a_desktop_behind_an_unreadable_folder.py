@@ -1,12 +1,10 @@
 """A Desktop folder behind a parent this account cannot enter: no desktop, never a traceback.
 
-Before Python 3.14, ``Path.is_dir`` and ``Path.is_file`` re-raise the
-``PermissionError`` a ``stat`` meets under a parent with no search permission,
-where 3.14 answers ``False``. Each shortcut adapter asks exactly those questions
-of the Desktop folder, so on 3.11-3.13 ``install-shortcut`` left with exit 13
-and no JSON envelope, and the offer before the interactive view raised out of
-it. These hold the 3.14 answer on every interpreter the project supports: a
-folder that cannot be reached is no folder to put a shortcut in.
+A ``stat`` under a parent with no search permission meets a ``PermissionError``.
+Each shortcut adapter asks of the Desktop folder whether it is there, and a
+raised answer would end ``install-shortcut`` with exit 13 and no JSON envelope,
+and the offer before the interactive view with a traceback. A folder that cannot
+be reached is no folder to put a shortcut in.
 
 A folder with mode 000 is the parent here, which only a POSIX account other
 than root is refused by; the fixture skips where the refusal does not happen.

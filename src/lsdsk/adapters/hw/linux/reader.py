@@ -579,26 +579,6 @@ def read_ahci_capabilities(device: Path) -> AhciReading:
     return AhciReading({"capability": capability, "ports_implemented": implemented}, None)
 
 
-def _probe(path: Path, test: Callable[[Path], bool]) -> bool:
-    """Ask a ``Path`` predicate about a sysfs node, reading a node it may not search as absent.
-
-    Before Python 3.14 ``exists``, ``is_dir`` and ``is_symlink`` re-raise ``EACCES`` for a
-    path below a directory the process cannot search, and that escaped as a plain
-    ``PermissionError`` which aborted the whole scan over one silent device.
-
-    Args:
-        path: The node to ask about.
-        test: The predicate, such as ``Path.exists``.
-
-    Returns:
-        The predicate's answer, or ``False`` when the node could not be examined.
-    """
-    try:
-        return test(path)
-    except OSError:
-        return False
-
-
 def _entries(directory: Path) -> list[Path]:
     """List a sysfs directory, treating a device that vanished as empty.
 
@@ -631,7 +611,7 @@ def read_pci(root: Path = Path("/sys/bus/pci/devices")) -> dict[str, dict[str, A
     Returns:
         One entry per device, keyed by its sysfs address.
     """
-    if not _probe(root, Path.is_dir):
+    if not root.is_dir():
         return {}
     return {device.name: _pci_device_entry(device) for device in _entries(root)}
 
@@ -650,7 +630,7 @@ def _pci_device_entry(device: Path) -> dict[str, Any]:
     """
     entry: dict[str, Any] = dict(_read_attrs(device, PCI_ATTRS))
     driver = device / "driver"
-    if _probe(driver, Path.is_symlink):
+    if driver.is_symlink():
         entry["driver"] = Path(os.path.realpath(driver)).name
     entry["path"] = os.path.realpath(device)
     children = _pci_children(device)
@@ -671,9 +651,7 @@ def _pci_children(device: Path) -> list[str]:
         The child addresses, sorted; empty when it has none.
     """
     return sorted(
-        child.name
-        for child in _entries(device)
-        if _probe(child, Path.is_dir) and child.name.count(":") == _PCI_ADDRESS_COLONS
+        child.name for child in _entries(device) if child.is_dir() and child.name.count(":") == _PCI_ADDRESS_COLONS
     )
 
 
@@ -731,7 +709,7 @@ def read_classes(root: Path = Path("/sys/class")) -> dict[str, dict[str, dict[st
     classes: dict[str, dict[str, dict[str, str]]] = {}
     for class_name, attrs in CLASS_ATTRS.items():
         base = root / class_name
-        if not _probe(base, Path.is_dir):
+        if not base.is_dir():
             continue
         entries: dict[str, dict[str, str]] = {}
         for node in _entries(base):
@@ -755,7 +733,7 @@ def _link_name(link: Path) -> str | None:
     Returns:
         The last component of where it leads, or ``None`` when it is absent.
     """
-    if not _probe(link, Path.is_symlink):
+    if not link.is_symlink():
         return None
     return Path(os.path.realpath(link)).name
 
@@ -783,10 +761,9 @@ def _is_kernel_virtual(node: Path, root: Path) -> bool:
     """
     try:
         return node.resolve().is_relative_to((root.parent / "devices" / "virtual").resolve())
-    except OSError, RuntimeError:
+    except OSError:
         # An unresolvable link says nothing either way, and calling it virtual
-        # on that basis would hide a real disk. A link that loops raises
-        # RuntimeError rather than OSError on Python 3.11 and 3.12.
+        # on that basis would hide a real disk.
         return False
 
 
@@ -806,7 +783,7 @@ def read_block(root: Path = Path("/sys/block")) -> dict[str, dict[str, Any]]:
         One entry per block device, keyed by its kernel name.
     """
     disks: dict[str, dict[str, Any]] = {}
-    if not _probe(root, Path.is_dir):
+    if not root.is_dir():
         return disks
     for node in _entries(root):
         entry: dict[str, Any] = {"size": _read_attribute(node / "size")}
@@ -821,7 +798,7 @@ def read_block(root: Path = Path("/sys/block")) -> dict[str, dict[str, Any]]:
                 entry[name] = value
         entry["queue"] = _read_attrs(node / "queue", BLOCK_QUEUE_ATTRS)
         device = node / "device"
-        if _probe(device, Path.exists):
+        if device.exists():
             entry["device"] = _read_attrs(device, BLOCK_DEVICE_ATTRS)
             entry["device_path"] = os.path.realpath(device)
             blobs = {name: _read_blob(device / name) for name in VPD_BLOBS}
@@ -886,7 +863,7 @@ def _usb_devices_above(device_path: str) -> list[Path]:
     """Every USB device directory from the one nearest a block device up to its root hub."""
     if _USB_PATH_MARK not in device_path:
         return []
-    return [parent for parent in Path(device_path).parents if _probe(parent / "idVendor", Path.exists)]
+    return [parent for parent in Path(device_path).parents if (parent / "idVendor").exists()]
 
 
 def _read_usb_device(device: Path) -> dict[str, Any]:
@@ -906,7 +883,7 @@ def _interface_drivers(device: Path) -> list[str]:
     names = {
         Path(os.path.realpath(interface / "driver")).name
         for interface in _entries(device)
-        if ":" in interface.name and _probe(interface / "driver", Path.exists)
+        if ":" in interface.name and (interface / "driver").exists()
     }
     return sorted(names)
 
@@ -925,7 +902,7 @@ def _port_of(device: Path) -> Path | None:
     label = device.parent.name if nested else f"{_ROOT_HUB_PREFIX}{name.split('-', 1)[0]}"
     for interface in _entries(device.parent):
         candidate = interface / f"{label}-port{port}"
-        if ":" in interface.name and _probe(candidate, Path.exists):
+        if ":" in interface.name and candidate.exists():
             return candidate
     return None
 
@@ -933,7 +910,7 @@ def _port_of(device: Path) -> Path | None:
 def _twin_hub(device: Path) -> str | None:
     """The hub device owning the other-speed half of this device's socket, or None for a socket with none."""
     port = _port_of(device)
-    if port is None or not _probe(port / "peer", Path.exists):
+    if port is None or not (port / "peer").exists():
         return None
     # peer -> <hub>/<hub>:1.0/<hub>-portN, so the hub is two levels above it.
     return str(Path(os.path.realpath(port / "peer")).parent.parent)
@@ -1115,7 +1092,7 @@ def read_environment(*, proc: Path = _HOST_PROC, root: Path | None = None) -> di
     if marker is not None:
         evidence["container_marker"] = marker
 
-    present = [path for path in _CONTAINER_MARKER_FILES if _probe(tree / path, Path.exists)]
+    present = [path for path in _CONTAINER_MARKER_FILES if (tree / path).exists()]
     if present:
         evidence["container_files"] = [_CONTAINER_MARKER_FILES[path] for path in present]
 
@@ -1217,7 +1194,7 @@ def _devices_accessible(nodes: list[str], dev: Path = Path("/dev")) -> bool:
     no matching nodes at all. Elevating changes nothing there, so the difference
     decides which advice is honest.
     """
-    return any(_probe(dev / node, Path.exists) for node in nodes) if nodes else True
+    return any((dev / node).exists() for node in nodes) if nodes else True
 
 
 class InterrogatedNodes(NamedTuple):
@@ -1259,7 +1236,7 @@ def disk_nodes_reachable(sys_block: Path = Path("/sys/block"), dev: Path = Path(
     Returns:
         False only where drives are listed and none of their nodes exists.
     """
-    names = [entry.name for entry in _entries(sys_block)] if _probe(sys_block, Path.is_dir) else []
+    names = [entry.name for entry in _entries(sys_block)] if sys_block.is_dir() else []
     nodes = _interrogated(names)
     return _devices_accessible([*nodes.scsi, *nodes.nvme], dev)
 

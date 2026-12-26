@@ -83,7 +83,7 @@ def test_a_store_swapped_for_a_fifo_after_its_check_is_refused_too(tmp_path: Pat
     fifo = tmp_path / "history.json"
     os.mkfifo(fifo)
 
-    class CheckedBeforeTheSwap(type(fifo)):  # the concrete PosixPath, which a subclass needs before 3.12
+    class CheckedBeforeTheSwap(Path):
         def stat(self, *, follow_symlinks: bool = True) -> os.stat_result:
             return real.stat(follow_symlinks=follow_symlinks)
 

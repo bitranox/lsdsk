@@ -127,10 +127,9 @@ def test_a_windows_launcher_is_found_by_its_pathext_suffix(tmp_path: Path) -> No
     """A directory holding only ``uvx.EXE`` answers for ``uvx`` where ``PATHEXT`` lists ``.EXE``.
 
     The suffix is added by the lookup itself rather than left to
-    ``shutil.which``: on Python 3.11 ``which`` checks a name carrying a
-    directory exactly as written, so ``uvx`` behind a directory never matched ``uvx.exe`` and
-    every Windows machine on 3.11 read as having no uv. The Windows rule is
-    driven here through ``pathext`` so every runner holds it.
+    ``shutil.which``, which searches the current directory on Windows. Without
+    it every Windows machine reads as having no uv. The Windows rule is driven here
+    through ``pathext`` so every runner holds it.
     """
     directory = tmp_path / "bin"
     directory.mkdir()
@@ -166,9 +165,8 @@ def test_a_file_without_the_execute_bit_is_passed_over_for_the_executable_behind
 def test_a_directory_the_account_cannot_enter_is_passed_over_without_raising(tmp_path: Path) -> None:
     """A mode-000 directory on ``PATH`` holding ``uvx`` answers nothing, and the next directory answers.
 
-    Before Python 3.14 ``Path.is_file`` re-raises the refused ``stat`` as a
-    ``PermissionError``, so without the guard the whole lookup failed on the
-    oldest supported Python and passed on the newest. Root enters any
+    A refused ``stat`` is an answer about that directory alone, so it must not
+    end the lookup. Root enters any
     directory, so the refusal cannot be made there.
     """
     # Asked through sys.platform, which the type checker narrows on; Windows has no geteuid.
