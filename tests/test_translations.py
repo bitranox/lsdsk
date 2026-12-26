@@ -78,6 +78,30 @@ def _headings(path: Path) -> set[str]:
     return {_slug(line.lstrip("#").strip()) for line in text.splitlines() if line.startswith("#")}
 
 
+def _broken_anchors(directory: Path) -> list[str]:
+    """Every relative link in one directory's pages whose anchor names no heading.
+
+    A link to a missing document is left out: the link test reports that one.
+
+    Args:
+        directory: The folder holding the Markdown pages.
+
+    Returns:
+        One ``page -> target`` line per broken anchor, in page order.
+    """
+    broken: list[str] = []
+    for page in sorted(directory.glob("*.md")):
+        for target in _relative_links(page.read_text(encoding="utf-8")):
+            document, _, fragment = target.partition("#")
+            if not fragment:
+                continue
+            # No document part means the page the link stands on.
+            destination = page.parent / document if document else page
+            if destination.exists() and fragment.lower() not in _headings(destination):
+                broken.append(f"{page.name} -> {target}")
+    return broken
+
+
 @pytest.mark.os_agnostic
 def test_every_tracked_root_document_is_translated_excluded_or_pending() -> None:
     """A new English document cannot quietly go untranslated.
@@ -231,17 +255,22 @@ def test_every_page_carries_the_language_switcher() -> None:
 @pytest.mark.os_agnostic
 def test_every_anchor_a_german_link_carries_names_a_heading_that_exists() -> None:
     """A translated heading silently breaks the anchor that pointed at it."""
-    broken: list[str] = []
-    for page in sorted(GERMAN.glob("*.md")):
-        for target in _relative_links(page.read_text(encoding="utf-8")):
-            document, _, fragment = target.partition("#")
-            if not fragment:
-                continue
-            destination = page.parent / document
-            if destination.exists() and fragment.lower() not in _headings(destination):
-                broken.append(f"de/{page.name} -> {target}")
+    broken = _broken_anchors(GERMAN)
 
     assert not broken, f"anchors naming no heading: {broken}"
+
+
+@pytest.mark.os_agnostic
+def test_a_same_page_anchor_is_checked_against_its_own_page(tmp_path: Path) -> None:
+    """A link with no document part means the page it stands on.
+
+    Both pages carry the heading the other one lacks, so checking a link against
+    any page but its own gives a different answer.
+    """
+    (tmp_path / "one.md").write_text("# Eins\n\n[gut](#eins) [falsch](#zwei)\n", encoding="utf-8")
+    (tmp_path / "two.md").write_text("# Zwei\n\n[gut](one.md#eins) [falsch](one.md#zwei)\n", encoding="utf-8")
+
+    assert _broken_anchors(tmp_path) == ["one.md -> #zwei", "two.md -> one.md#zwei"]
 
 
 @pytest.mark.os_agnostic

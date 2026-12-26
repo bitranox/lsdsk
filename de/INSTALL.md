@@ -87,10 +87,10 @@ Die Python-Version und die Wartezeit, mit denen Sie installiert haben, bleiben e
 In zwei Fällen reicht das nicht:
 
 - **Es meldet "Nothing to upgrade", aber es gibt eine neuere Version.** lsdsk wurde mit einem älteren
-  Python installiert. Führen Sie die [Installationszeile](INSTALL.md#lsdsk-installieren) noch einmal aus. Sie
+  Python installiert. Führen Sie die [Installationszeile](#lsdsk-installieren) noch einmal aus. Sie
   ersetzt die Installation.
 - **Es scheitert mit "Permission denied".** Dateien in der Installation gehören root. Holen Sie sie
-  sich unter Linux und macOS zurück und führen Sie die [Installationszeile](INSTALL.md#lsdsk-installieren) noch
+  sich unter Linux und macOS zurück und führen Sie die [Installationszeile](#lsdsk-installieren) noch
   einmal aus:
 
   ```bash

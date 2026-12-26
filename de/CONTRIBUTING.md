@@ -13,7 +13,7 @@ selbst tut, und nennen die Prüfungen, die vor einer Übernahme bestehen müssen
 2. Eng gefasste Commits anlegen. Halten Sie unzusammenhängende Umbauten aus derselben
    Änderung heraus.
 3. Vor dem Push lokal `make test` laufen lassen, siehe
-   [Commits und Pushes](CONTRIBUTING.md#2-commits-und-pushes). Ein Pull Request startet keinen
+   [Commits und Pushes](#2-commits-und-pushes). Ein Pull Request startet keinen
    CI-Lauf, diese Prüfung ist also die, die zählt.
 4. Dokumentation und Changelog-Einträge nachziehen, soweit die Änderung sie
    betrifft.
