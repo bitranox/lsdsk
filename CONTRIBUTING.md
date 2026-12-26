@@ -80,7 +80,7 @@ to eleven places and `tests/test_fixture_serials.py` documents where.
 
 ## 7. Security & Configuration
 
-- Never commit secrets. Tokens (Codecov, PyPI) belong in `.env` (ignored by git) or CI secrets.
+- Never commit secrets. A Codecov token belongs in `.env` (ignored by git) or a CI secret. Publishing to PyPI uses no token.
 - Logging runs through `lib_log_rich`'s scrubber. Printed configuration gets its own redaction pass in `adapters/config/secrets.py`, which is not on the logging path; add a sensitive-key pattern to whichever of the two covers your case rather than redacting at the call site.
 
 Happy hacking!

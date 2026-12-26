@@ -109,7 +109,7 @@ any user on Linux. These need root, or Administrator on Windows:
 What could not be read is shown as `-`, and the output says what is missing.
 
 The interactive view asks for these rights when it starts. For every other command, give them
-yourself. On Linux and macOS:
+yourself. On Linux:
 
 ```bash
 sudo "$(command -v lsdsk)" report

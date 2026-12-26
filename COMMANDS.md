@@ -170,14 +170,14 @@ readable: a counter that is absent with a refusal beside it was not measured,
 and a counter that is absent with none was not published by the drive.
 
 A run that FAILS in `--format json` answers in that format too, rather than
-falling silent: one object on stdout carrying `ok: false`, the `command` that
+falling silent, so a `jq` pipeline can tell a failed run from a command that
+produced no data: one object on stdout carrying `ok: false`, the `command` that
 failed, and an `error` of `{type, message}`. The `type` is the exit code's own
 name - `CONFIG_ERROR`, `INVALID_ARGUMENT`, `IO_ERROR`, `PERMISSION_DENIED` or
 `USAGE_ERROR` - so it cannot disagree with the code the process leaves. A crash
 (70) writes no envelope, and 1 is a verdict about the drives rather than an
 error. The same sentence still goes to stderr for a person reading along, and a failure in
-human mode puts nothing on stdout. So a `jq` pipeline can tell a failed run from
-a command that produced no data.
+human mode puts nothing on stdout.
 
 `lsdsk record` is the one exception, and a deliberate one: when it cannot store
 the reading - a store it cannot read (`78`), a write the filesystem refused

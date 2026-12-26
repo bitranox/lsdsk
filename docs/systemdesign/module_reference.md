@@ -189,6 +189,14 @@ The layer rule is enforced by import-linter contracts in `pyproject.toml`, not b
 `domain` imports nothing from `adapters` or `application`, and the layers run
 domain -> application -> adapters -> composition. Run `lint-imports` to check.
 
+Every reading comes straight from the operating system. Linux reads sysfs and issues `SG_IO` ATA
+passthrough and NVMe admin ioctls. A SATA port's own speed comes from the AHCI controller's
+capability register, and before kernel 6.9 a USB disk's own capability comes from a descriptor
+request through usbfs. Windows uses `SetupAPI` and `DeviceIoControl` through `ctypes`, with no WMI
+and no PowerShell, and reads a USB disk's link from the port queries of its parent hub. Every
+request sent to a device is a read. A controller publishes numeric identifiers rather than a name,
+so the PCI name database ships with lsdsk, and a controller has the same name on Linux and Windows.
+
 Two splits inside the adapters carry most of the design:
 
 - **Decoding is separate from transport.** Linux and Windows obtain the same binary structures
@@ -260,7 +268,7 @@ broke while it ran.
 | 74 | `IO_ERROR` | A write failed for a reason other than permission: a `snapshot` or `record` destination, a `config-deploy` or `config-generate-examples` file, or standard output itself refusing the output or closed |
 | 78 | `CONFIG_ERROR` | A configuration file cannot be loaded, a file is not a snapshot this version reads, the counter-history store `record` would write cannot be read, lsdsk's own shipped configuration is missing, unreadable or corrupt, this platform has no hardware reader, or `install-shortcut` found no desktop folder or nothing to start |
 
-These are named in the enum too, and no command raises them as a refusal of its own:
+The enum also names these:
 
 | Code | Name          | Source  | Meaning                                                                                       |
 |------|---------------|---------|-----------------------------------------------------------------------------------------------|

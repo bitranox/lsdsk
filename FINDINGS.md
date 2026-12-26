@@ -144,7 +144,7 @@ red.
 One consequence worth knowing if you alert on the exit code: a fault the record
 proves is over is downgraded to a hint, and a hint is not counted as actionable.
 So a host whose only complaint is a long-dead cable fault exits `1` until the
-record proves it, and `0` from then on.
+record proves it is over, and then `0`.
 
 ## Where could this card go
 
