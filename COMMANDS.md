@@ -106,48 +106,69 @@ The options of `config`, `config-deploy` (`--target`, `--force`, `--permissions`
 
 `--format json` gives a machine-readable envelope naming the command that
 produced it, on every command that produces data except `report`, whose
-machine-readable form is `lsdsk snapshot`. Exit codes are `0` for nothing
-actionable and `1` when a warning or critical was found, so it drops straight
-into a monitoring check. Errors use sysexits conventions rather than a single
-code: `2` for a command line the parser refuses, which is an unknown option, an
-unknown command, a missing required argument, a bad `--format` choice, a `--dir-mode` or
-`--file-mode` that is not a plain octal mode, or a
-`--set` override the tool refuses to place - a key one of its own sections
-(`thresholds`, `display`, `history`) does not have, a section one typo away from
-one of those, or a value nested deeper than 95 levels. A section that resembles
-none of them is passed through untouched, because it belongs to a library or to
-another consumer of the same files, so `--set bogus.key=1` changes nothing and
-leaves the exit code the run would have left; `13` when
-something needs privilege this run lacks - a `config-deploy`
-target that needs root, a configuration file this run is not allowed to read, a
-diagnostic run whose hardware read the kernel refuses
-outright, a `snapshot` whose destination refuses to be written, and a
-`config-generate-examples` whose destination does; `22` for an
-argument the tool cannot act on, which is `tui` without a terminal,
-`record` given `--no-record`, a section `config --section` names that does not exist or a `--profile` name the
-configuration library rejects, a permission mode `config-deploy` refuses -
-configured, given with `--set`, or a `--set lib_layered_config.default_permissions`
-that is not a table -
-and also an option that does not apply to the command, such as `snapshot` given
-`--replay`, or given `-o -` with `--format json`, which would put two documents on
-one stream, or `-o -` while the logging console writes to standard output too;
-`70` when this tool itself broke, which is an exception no command
-handled and a bug to report rather than anything about the machine; `74` when a
-write this tool was asked to make failed for a reason other than permission - a
-full disk, a destination that cannot exist, a standard output that refused the
-output or is closed; `78` for a
-configuration this tool cannot load, a configuration `config --format json`
-cannot write because it nests deeper than that platform's JSON writer carries
-(98 levels on Windows; `--format human` prints it), a file that is not a
-snapshot this version reads, a counter-history store `record` cannot read, a platform with no hardware
-reader, or an `install-shortcut` with no desktop folder or nothing to start; and `130` for a run interrupted with Ctrl-C.
+machine-readable form is `lsdsk snapshot`.
+
+## Exit codes
+
+`0` and `1` are the answer, so lsdsk drops straight into a monitoring check.
 Treat anything above `1` as "did not answer the question".
+
+| Code  | Meaning                                                                                 |
+|-------|-----------------------------------------------------------------------------------------|
+| `0`   | Nothing to act on                                                                       |
+| `1`   | A warning or a critical was found                                                       |
+| `2`   | The command line is wrong                                                               |
+| `13`  | Permission is missing                                                                   |
+| `22`  | An argument lsdsk cannot act on                                                         |
+| `70`  | lsdsk itself broke: a bug to report                                                     |
+| `74`  | A write failed, for another reason than permission                                      |
+| `78`  | A configuration, capture or history lsdsk cannot use, or a platform it does not support |
+| `130` | Interrupted with Ctrl-C                                                                 |
+| `141` | The program reading the output closed the pipe before lsdsk was done                    |
+
+What leads to each one:
+
+- `0`: `record`, `snapshot`, `install-shortcut` and the `config` commands report no
+  findings, so for them it only means that the command worked.
+- `1`: a reporting command found a warning or a critical. From `record` it means that
+  no drive's power-on hours could be read, so nothing was stored.
+- `2`: an unknown option or command, a missing required argument, a bad `--format`
+  choice, a `--dir-mode` or `--file-mode` that is not a plain octal mode, or a
+  `--set` override lsdsk cannot place. That is a key one of its own sections
+  (`thresholds`, `display`, `history`) does not have, a section one typo away from
+  one of those, or a value nested deeper than 95 levels. A section that resembles
+  none of them belongs to a library or to another reader of the same files, so
+  `--set bogus.key=1` changes nothing and leaves the exit code as it was.
+- `13`: a `config-deploy` target that needs root, a configuration file this run may
+  not read, a hardware read the kernel refuses outright, or a destination that may
+  not be written by `snapshot`, `record`, `config-generate-examples` or
+  `install-shortcut`.
+- `22`: a section `config --section` names that does not exist, a `--profile` name
+  that is not allowed, a permission mode `config-deploy` refuses (configured, given
+  with `--set`, or a `--set lib_layered_config.default_permissions` that is not a
+  table), `tui` without a terminal, or `record` with `--no-record`. Also an option
+  that does not fit the command: `snapshot` with `--replay`, `--format` with
+  `report` or `tui`, and `-o -` with `--format json` or while the logging console
+  writes to standard output too, which would put two things on one stream.
+- `70`: an exception no command handled. It says nothing about the machine.
+- `74`: a full disk, a path that cannot exist, or a standard output that refused the
+  output or is closed. The write can be the capture of `snapshot`, the history of
+  `record`, the files of `config-deploy`, `config-generate-examples` or
+  `install-shortcut`, or the report itself.
+- `78`: a configuration lsdsk cannot load, one `config --format json` cannot write
+  because it nests deeper than the JSON writer of that platform carries (98 levels
+  on Windows; `--format human` prints it), a file that is not a snapshot this
+  version reads, a counter-history store `record` cannot read, a platform with no
+  hardware reader, or an `install-shortcut` with no desktop folder or nothing to
+  start.
 
 `70` exists so that a monitoring check can tell a failing drive from a broken
 tool without reading the prose on stderr. It is decided by where the code
 came from and never by the number: an `OSError` carries an errno that means
 something, and EPERM is itself `1`, so a refusal the kernel gave keeps its own
 code rather than being reported as a bug here.
+
+## JSON output
 
 Every envelope carries `ok` and `skipped` beside `command` and `data`, and
 together they say whether the answer is COMPLETE rather than whether it is

@@ -109,48 +109,69 @@ Die Optionen von `config`, `config-deploy` (`--target`, `--force`, `--permission
 
 `--format json` liefert einen maschinenlesbaren Umschlag, der den erzeugenden
 Befehl nennt, bei jedem Befehl, der Daten erzeugt, außer `report`, dessen
-maschinenlesbare Form `lsdsk snapshot` ist. Die Exit-Codes sind `0`, wenn nichts
-zu tun ist, und `1`, wenn eine Warnung oder ein kritischer Befund vorliegt, es
-passt also unmittelbar in eine Überwachungsprüfung. Fehler folgen den
-sysexits-Konventionen statt einem einzigen Code: `2` für eine Befehlszeile, die
-der Parser ablehnt, also eine unbekannte Option, einen unbekannten Befehl, ein
-fehlendes Pflichtargument, eine ungültige `--format`-Wahl, ein `--dir-mode` oder
-`--file-mode`, der kein reiner Oktalmodus ist, oder eine `--set`-Überschreibung,
-die das Werkzeug nicht unterbringt - ein Schlüssel, den einer seiner eigenen
-Abschnitte (`thresholds`, `display`, `history`) nicht hat, ein Abschnitt, der
-sich nur um einen Tippfehler von einem dieser unterscheidet, oder ein Wert, der
-tiefer als 95 Ebenen verschachtelt ist. Ein Abschnitt, der keinem davon ähnelt,
-wird unverändert durchgereicht, weil er einer Bibliothek oder einem anderen
-Nutzer derselben Dateien gehört; `--set bogus.key=1` ändert also nichts und
-lässt den Exit-Code, den der Lauf ohnehin gehabt hätte; `13`, wenn etwas ein
-Recht braucht, das dieser Lauf nicht hat - ein `config-deploy`-Ziel, das root
-verlangt, eine Konfigurationsdatei, die dieser Lauf nicht lesen darf, ein
-diagnostischer Lauf, dessen Hardwarelesung der Kernel rundweg verweigert, ein
-`snapshot`, dessen Ziel sich nicht schreiben lässt, und ein
-`config-generate-examples`, dessen Ziel das ebenso tut; `22` für ein Argument,
-mit dem das Werkzeug nichts anfangen kann, also `tui` ohne Terminal, `record`
-mit `--no-record`, einen Abschnitt, den `config --section` nennt und den es
-nicht gibt, oder einen `--profile`-Namen, den die Konfigurationsbibliothek
-ablehnt, einen Rechtemodus, den `config-deploy` ablehnt - konfiguriert, mit
-`--set` gegeben, oder ein `--set lib_layered_config.default_permissions`, das
-keine Tabelle ist -, und ebenso eine Option, die zum Befehl nicht passt, etwa
-`snapshot` mit `--replay`, oder mit `-o -` und `--format json`, was zwei
-Dokumente auf einen Datenstrom legen würde, oder `-o -`, während auch die
-Protokollkonsole auf die Standardausgabe schreibt; `70`, wenn dieses Werkzeug
-selbst kaputtgegangen ist, also eine Ausnahme, die kein Befehl behandelt hat,
-und damit ein zu meldender Fehler statt einer Aussage über die Maschine; `74`,
-wenn ein Schreibvorgang, den das Werkzeug ausführen sollte, aus einem anderen
-Grund als fehlenden Rechten scheiterte - ein volles Ziel, ein Ziel, das es nicht
-geben kann, eine Standardausgabe, die die Ausgabe ablehnte oder geschlossen ist;
-`78` für eine Konfiguration, die dieses Werkzeug nicht laden kann, für eine
-Konfiguration, die `config --format json` nicht schreiben kann, weil sie tiefer
-verschachtelt ist, als der JSON-Schreiber dieser Plattform trägt (98 Ebenen
-unter Windows; `--format human` gibt sie aus), für eine Datei, die keine von
-dieser Fassung lesbare Aufnahme ist, für einen Zählerverlauf, den `record` nicht
-lesen kann, für eine Plattform ohne Hardwareleser, oder für ein
-`install-shortcut`, das keinen Desktop-Ordner oder nichts zum Starten findet;
-und `130` für einen mit Strg-C abgebrochenen Lauf. Behandeln Sie alles über `1`
-als "hat die Frage nicht beantwortet".
+maschinenlesbare Form `lsdsk snapshot` ist.
+
+## Exit-Codes
+
+`0` und `1` sind die Antwort, lsdsk passt also unmittelbar in eine
+Überwachungsprüfung. Behandeln Sie alles über `1` als "hat die Frage nicht
+beantwortet".
+
+| Code  | Bedeutung                                                                                                     |
+|-------|---------------------------------------------------------------------------------------------------------------|
+| `0`   | Nichts zu tun                                                                                                 |
+| `1`   | Eine Warnung oder ein kritischer Befund liegt vor                                                             |
+| `2`   | Die Befehlszeile ist falsch                                                                                   |
+| `13`  | Ein Recht fehlt                                                                                               |
+| `22`  | Ein Argument, mit dem lsdsk nichts anfangen kann                                                              |
+| `70`  | In lsdsk selbst ist ein Fehler aufgetreten, bitte melden                                                      |
+| `74`  | Ein Schreibvorgang scheiterte, aber nicht an fehlenden Rechten                                                |
+| `78`  | Eine Konfiguration, eine Aufnahme oder ein Verlauf ist unbrauchbar, oder die Plattform wird nicht unterstützt |
+| `130` | Mit Strg-C abgebrochen                                                                                        |
+| `141` | Das Programm, das die Ausgabe liest, hat die Pipe vorzeitig geschlossen                                       |
+
+Was zu welchem Code führt:
+
+- `0`: `record`, `snapshot`, `install-shortcut` und die `config`-Befehle melden keine
+  Befunde, bei ihnen heißt es also nur, dass der Befehl geklappt hat.
+- `1`: ein berichtender Befehl hat eine Warnung oder einen kritischen Befund gefunden.
+  Bei `record` heißt es, dass sich von keinem Laufwerk die Betriebsstunden lesen
+  ließen und deshalb nichts gespeichert wurde.
+- `2`: eine unbekannte Option oder ein unbekannter Befehl, ein fehlendes
+  Pflichtargument, eine ungültige `--format`-Wahl, ein `--dir-mode` oder
+  `--file-mode`, der kein reiner Oktalmodus ist, oder eine Überschreibung mit
+  `--set`, die lsdsk nicht unterbringt. Das ist ein Schlüssel, den einer seiner
+  eigenen Abschnitte (`thresholds`, `display`, `history`) nicht hat, ein Abschnitt,
+  der sich nur um einen Tippfehler von einem dieser unterscheidet, oder ein Wert, der
+  tiefer als 95 Ebenen verschachtelt ist. Ein Abschnitt, der keinem davon ähnelt,
+  gehört einer Bibliothek oder einem anderen Nutzer derselben Dateien;
+  `--set bogus.key=1` ändert also nichts und lässt den Exit-Code, wie er war.
+- `13`: ein `config-deploy`-Ziel, das root verlangt, eine Konfigurationsdatei, die
+  dieser Lauf nicht lesen darf, eine Hardwarelesung, die der Kernel rundweg
+  verweigert, oder ein Ziel, das `snapshot`, `record`, `config-generate-examples` oder
+  `install-shortcut` nicht schreiben darf.
+- `22`: ein Abschnitt, den `config --section` nennt und den es nicht gibt, ein nicht
+  erlaubter `--profile`-Name, ein Rechtemodus, den `config-deploy` ablehnt
+  (konfiguriert, mit `--set` gegeben, oder ein
+  `--set lib_layered_config.default_permissions`, das keine Tabelle ist), `tui` ohne
+  Terminal oder `record` mit `--no-record`. Ebenso eine Option, die nicht zum Befehl
+  passt: `snapshot` mit `--replay`, `--format` bei `report` oder `tui`, und `-o -` mit
+  `--format json` oder während auch die Protokollkonsole auf die Standardausgabe
+  schreibt, denn dann lägen zwei Dinge auf einem Datenstrom.
+- `70`: eine Ausnahme, die kein Befehl behandelt hat. Über die Maschine sagt das
+  nichts.
+- `74`: ein voller Datenträger, ein Pfad, den es nicht geben kann, oder eine
+  Standardausgabe, die die Ausgabe ablehnte oder geschlossen ist. Der Schreibvorgang
+  kann die Aufnahme von `snapshot` sein, der Verlauf von `record`, die Dateien von
+  `config-deploy`, `config-generate-examples` oder `install-shortcut`, oder der
+  Bericht selbst.
+- `78`: eine Konfiguration, die lsdsk nicht laden kann, eine, die
+  `config --format json` nicht schreiben kann, weil sie tiefer verschachtelt ist, als
+  der JSON-Schreiber der Plattform trägt (98 Ebenen unter Windows; `--format human`
+  gibt sie aus), eine Datei, die keine von dieser Fassung lesbare Aufnahme ist, ein
+  Zählerverlauf, den `record` nicht lesen kann, eine Plattform ohne Hardwareleser
+  oder ein `install-shortcut`, das keinen Desktop-Ordner oder nichts zum Starten
+  findet.
 
 `70` gibt es, damit eine Überwachungsprüfung eine ausfallende Platte von einem
 kaputten Werkzeug unterscheiden kann, ohne den Fließtext auf stderr zu lesen.
@@ -158,6 +179,8 @@ Entschieden wird nach der Herkunft des Codes und nie nach der Zahl: ein
 `OSError` trägt eine errno, die etwas bedeutet, und EPERM ist selbst `1`, eine
 Verweigerung des Kernels behält also ihren eigenen Code, statt hier als Fehler
 des Werkzeugs gemeldet zu werden.
+
+## JSON-Ausgabe
 
 Jeder Umschlag trägt neben `command` und `data` auch `ok` und `skipped`, und
 gemeinsam sagen die beiden, ob die Antwort VOLLSTÄNDIG ist, nicht ob sie

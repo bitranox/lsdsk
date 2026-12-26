@@ -7,7 +7,7 @@
 #     python scripts/translation_manifest.py --refresh <document>
 
 [sources]
-"COMMANDS.md" = "ac1b60690a429133652fc0e10e2c8e9af3a933567906d56b2bc43d721a995665"
+"COMMANDS.md" = "139e656b91b9397ad5ff5c7090e706c91b7cfc1f059432c310fa941fdc7e694c"
 "CONFIG.md" = "795767a6bdc924f26620b27aea5b6024b1257d6b57244ba9cc568e1aaed49bc4"
 "CONTRIBUTING.md" = "5f5dfcfd6e42caf83902f8eddd1b2f7d2e97cec2d9b4c5155b7b2fa9c281121e"
 "DEVELOPMENT.md" = "13d0ab7f6f425586e9aa7856f583d7c3f03febf929ee05aa9c88a982819d6585"

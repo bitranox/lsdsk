@@ -172,8 +172,7 @@ def test_every_code_the_tool_can_raise_is_documented_where_a_caller_reads() -> N
 
     The skill publishes a table, so the table is required to be EXACTLY the set -
     a row for a code no member holds is as wrong as a missing row. The command
-    reference states them in prose instead, so there the test can only ask that
-    the code appears at all.
+    reference publishes one too, in both languages, and is held to the same set.
     """
     published = _codes_in_the_table_of(REPO / "skills" / "lsdsk" / "SKILL.md")
     assert published, "the control: no exit-code table was found in the skill, so this asserted nothing"
@@ -182,16 +181,21 @@ def test_every_code_the_tool_can_raise_is_documented_where_a_caller_reads() -> N
     assert published == raised, f"the skill's table and the enum disagree: {sorted(published ^ raised)}"
 
     for reference in (REPO / "COMMANDS.md", REPO / "de" / "COMMANDS.md"):
-        prose = reference.read_text(encoding="utf-8")
-        undocumented = sorted(code for code in raised if f"`{code}`" not in prose)
-        assert not undocumented, f"{reference.name} documents no {undocumented}"
-        assert "`9999`" not in prose, "the control: this check cannot report a code as absent"
+        documented = {code for code in range(256) if _row_for(reference, code)}
+        assert documented == raised, f"{reference}: the table and the enum disagree: {sorted(documented ^ raised)}"
 
 
 def _row_for(path: Path, code: int) -> str:
     """The table row that states what `code` means in `path`, or an empty string."""
     row = re.compile(rf"^\|\s*`?{code}`?\s*\|")
     return next((line for line in path.read_text(encoding="utf-8").splitlines() if row.match(line)), "")
+
+
+def _causes_of(path: Path, code: int) -> str:
+    """What the command reference's list says leads to `code`, on one line, or an empty string."""
+    item = re.compile(rf"^- `{code}`: .*?(?=^- `|^\s*$)", re.M | re.S)
+    found = item.search(path.read_text(encoding="utf-8"))
+    return " ".join(found.group(0).split()) if found else ""
 
 
 #: Every cause each refusal code has, by a phrase its row must carry. The guard
@@ -1187,16 +1191,8 @@ def test_a_failed_write_stands_whoever_was_reading_because_it_is_about_the_desti
 
 
 @pytest.mark.os_agnostic
-@pytest.mark.parametrize(
-    ("document", "usage_clause", "argument_clause"),
-    [
-        ("COMMANDS.md", ("`2` for", "`13` when"), ("`22` for", "`70` when")),
-        ("de/COMMANDS.md", ("`2` für", "`13`, wenn"), ("`22` für", "`70`, wenn")),
-    ],
-)
-def test_the_command_reference_files_a_refused_set_under_two_and_a_section_name_under_22(
-    document: str, usage_clause: tuple[str, str], argument_clause: tuple[str, str]
-) -> None:
+@pytest.mark.parametrize("document", ["COMMANDS.md", "de/COMMANDS.md"])
+def test_the_command_reference_files_a_refused_set_under_two_and_a_section_name_under_22(document: str) -> None:
     """A `--set` the tool cannot apply is a usage error (2); `config --section` naming none is 22.
 
     The reference once filed "a configuration section ... the configuration
@@ -1204,11 +1200,13 @@ def test_the_command_reference_files_a_refused_set_under_two_and_a_section_name_
     reader types a section into is `--set` - which leaves 2, by design, because a
     malformed override is a command line the tool refuses.
     """
-    prose = " ".join((REPO / document).read_text(encoding="utf-8").split())
+    assert "`--set`" in _causes_of(REPO / document, 2), f"{document}: the 2 item does not name --set"
+    assert "`config --section`" in _causes_of(REPO / document, 22), f"{document}: the 22 item names no config --section"
 
-    def clause(bounds: tuple[str, str]) -> str:
-        start = prose.index(bounds[0])
-        return prose[start : prose.index(bounds[1], start)]
 
-    assert "`--set`" in clause(usage_clause), f"{document}: the 2 clause does not name --set"
-    assert "`config --section`" in clause(argument_clause), f"{document}: the 22 clause does not name config --section"
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(("code", "phrase"), [(c, p) for c, ps in DOCUMENTED_CAUSES.items() for p in ps])
+def test_the_command_reference_names_every_cause_of_the_code(code: int, phrase: str) -> None:
+    """The command reference is held to the same causes as the skill's table."""
+    causes = _causes_of(REPO / "COMMANDS.md", code)
+    assert phrase in causes, f"COMMANDS.md: the list item for {code} does not name {phrase!r}: {causes}"
