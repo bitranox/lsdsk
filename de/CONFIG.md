@@ -173,10 +173,10 @@ Bringt die mitgelieferte Standardkonfiguration in die plattformabhängigen Verze
 lsdsk config-deploy --target user
 
 # An den systemweiten Ort ausbringen (braucht Rechte)
-sudo lsdsk config-deploy --target app
+sudo "$(command -v lsdsk)" config-deploy --target app
 
 # Hostspezifische Konfiguration ausbringen
-sudo lsdsk config-deploy --target host
+sudo "$(command -v lsdsk)" config-deploy --target host
 
 # An mehrere Orte auf einmal ausbringen
 lsdsk config-deploy --target user --target host
@@ -193,14 +193,14 @@ lsdsk config-deploy --target user --profile production --force
 
 #### Für andere Benutzer ausbringen
 
-Um die Konfiguration der Benutzerschicht für ein anderes Konto auszubringen, verwenden Sie `sudo -u`:
+Um die Konfiguration der Benutzerschicht für ein anderes Konto auszubringen, verwenden Sie `sudo -u`. Das Konto braucht eine Kopie von lsdsk, die es ausführen kann. Die Kopie, die uv in Ihr eigenes Heimatverzeichnis installiert, ist das meist nicht, deshalb steht `/path/to/lsdsk` unten für eine passende:
 
 ```bash
 # Benutzerkonfiguration für das Konto 'serviceaccount' ausbringen
-sudo -u serviceaccount lsdsk config-deploy --target user
+sudo -u serviceaccount /path/to/lsdsk config-deploy --target user
 
 # Mit einem bestimmten Profil ausbringen
-sudo -u serviceaccount lsdsk config-deploy --target user --profile production
+sudo -u serviceaccount /path/to/lsdsk config-deploy --target user --profile production
 
 # Die Konfiguration entsteht im Heimatverzeichnis jenes Benutzers:
 # /home/serviceaccount/.config/lsdsk/config.toml
@@ -217,13 +217,13 @@ sudo -u serviceaccount lsdsk config-deploy --target user --profile production
 
 ```bash
 # Administrator bringt die app-weite Konfiguration aus (alle Benutzer)
-sudo lsdsk config-deploy --target app
+sudo "$(command -v lsdsk)" config-deploy --target app
 
 # Administrator bringt für ein Dienstkonto aus
-sudo -u myservice lsdsk config-deploy --target user
+sudo -u myservice /path/to/lsdsk config-deploy --target user
 
 # Administrator bringt die hostspezifische Konfiguration aus
-sudo lsdsk config-deploy --target host
+sudo "$(command -v lsdsk)" config-deploy --target host
 
 # Ein gewöhnlicher Benutzer bringt seine eigene aus (kein sudo nötig)
 lsdsk config-deploy --target user
@@ -469,14 +469,14 @@ unter `pci_tree` mit, gleich was die Anzeige zeigt.
 
 `detail_height_percent` begrenzt die Detailtafel der interaktiven Ansicht, also
 den Kasten unter den Tabellen, der den vollständigen Eintrag dessen trägt,
-worauf der Cursor steht, auf den sechs Seiten, die einen führen (Topologie,
-Controller, Platten, Gesundheit, Steckplätze und Verlauf): jeder Wert, für den
-die Zeile keine Spalte hatte, dann die Befunde, die es benennen, mit Begründung
-und Abhilfe. Es ist eine OBERGRENZE und keine Höhe, ein kurzer Eintrag nimmt
-sich also die Zeilen, die er braucht, und ein langer rollt innerhalb der Tafel.
-Setzen Sie `25` für ein Viertel des Fensters. `i` blendet sie aus und gibt der
-Tabelle den ganzen Bildschirm. An dem, was ein druckender Befehl zeichnet,
-ändert es nichts.
+worauf der Cursor steht, auf den sieben Seiten, die einen führen (Topologie,
+Controller, Platten, Gesundheit, Steckplätze, Verlauf und Dateisysteme): jeder
+Wert, für den die Zeile keine Spalte hatte, dann die Befunde, die es benennen,
+mit Begründung und Abhilfe. Es ist eine OBERGRENZE und keine Höhe, ein kurzer
+Eintrag nimmt sich also die Zeilen, die er braucht, und ein langer rollt
+innerhalb der Tafel. Setzen Sie `25` für ein Viertel des Fensters. `i` blendet
+sie aus und gibt der Tabelle den ganzen Bildschirm. An dem, was ein druckender
+Befehl zeichnet, ändert es nichts.
 
 `auto_elevate` entscheidet, ob die interaktive Ansicht nach Administratorrechten
 (Windows) oder Root-Rechten (Linux, macOS) fragt, bevor sie etwas liest. Ohne sie
@@ -579,9 +579,9 @@ lassen, das nicht Ihre Sache ist.
 Ein falsch geschriebener ABSCHNITT wird genauso abgewiesen, und er muss zuerst
 beurteilt werden: die Schlüsselprüfung kann einen falschen Abschnitt gar nicht
 sehen, denn sie sagt über einen Abschnitt, den dieses Werkzeug nicht besitzt,
-überhaupt nichts - und genau so sieht `threshold` für sie aus. Ohne das
-verschob ein einziger fehlender Buchstabe das Urteil von 16 Befunden auf die
-mitgelieferten 5, bei Exit-Code 1 und ohne eine Zeile auf irgendeinem Strom:
+überhaupt nichts - und genau so sieht `threshold` für sie aus. Sonst blieben
+wegen eines einzigen fehlenden Buchstabens die mitgelieferten Werte in Kraft,
+ohne ein Wort darüber:
 
 ```
 $ lsdsk --set threshold.wear_warning_percent=1 findings
@@ -590,9 +590,30 @@ Error: Invalid override 'threshold.wear_warning_percent=1': there is no section 
 
 Abgewiesen wird nur eine NAHE Übereinstimmung, damit `lib_log_rich` und jeder
 andere fremde Namensraum weiterhin unangetastet durchgehen. Ein Abschnitt, der
-nichts Eigenem ähnelt - `a.b.c=1` -, geht ebenfalls durch: nichts hier kann
+nichts Eigenem ähnelt, etwa `a.b.c=1`, geht ebenfalls durch: lsdsk kann nicht
 beweisen, dass es ein Fehler ist und nicht ein Schlüssel, den ein anderer Leser
 derselben Datei haben möchte.
+
+## Protokollierung
+
+Der Abschnitt `[lib_log_rich]` konfiguriert die Protokollzeilen, die lsdsk
+schreibt, nicht seine Berichte. Diese Schlüssel werden Sie am ehesten ändern:
+
+| Schlüssel               | Vorgabe     | Wirkung                                                                            |
+|-------------------------|-------------|------------------------------------------------------------------------------------|
+| `console_level`         | `INFO`      | Niedrigste Stufe, die auf der Konsole erscheint                                    |
+| `console_stream`        | `stderr`    | Wohin Konsolenzeilen gehen: `stderr`, `stdout`, `both` oder `none`                 |
+| `console_format_preset` | `short_loc` | Aufbau einer Konsolenzeile                                                         |
+| `console_theme`         | `dark`      | Farben: `classic`, `dark`, `neon` oder `pastel`                                    |
+| `backend_level`         | `WARNING`   | Niedrigste Stufe, die an journald und das Windows-Ereignisprotokoll geht           |
+| `enable_journald`       | `false`     | Protokollzeilen an journald senden (Linux)                                         |
+| `enable_eventlog`       | `false`     | Protokollzeilen an das Windows-Ereignisprotokoll senden                            |
+| `enable_graylog`        | `false`     | Protokollzeilen an einen Graylog-Server senden. Das öffnet eine Netzwerkverbindung |
+| `graylog_endpoint`      | `[]`        | Host und Port des Graylog-Servers                                                  |
+
+`lsdsk config --section lib_log_rich` gibt jeden Schlüssel des Abschnitts aus.
+Die Datei `90-logging.toml`, die `lsdsk config-deploy` nach `config.d/` schreibt,
+erklärt jeden einzelnen. `lsdsk logdemo` zeigt, wie eine Einstellung aussieht.
 
 ## Profile
 

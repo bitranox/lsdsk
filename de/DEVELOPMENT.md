@@ -2,16 +2,59 @@
 
 [English](../DEVELOPMENT.md) | **Deutsch**
 
+Wie Sie einen Checkout einrichten, die Tests ausführen und veröffentlichen. Zurück
+zur [README](README.md).
+
 ## Einrichten
 
+[Installieren oder aktualisieren Sie zuerst uv](INSTALL.md#uv-installieren-oder-aktualisieren), dann:
+
 ```bash
+git clone https://github.com/bitranox/lsdsk.git
+cd lsdsk
 uv sync --extra dev          # legt .venv mit den Entwicklungswerkzeugen an
+.venv/bin/lsdsk --version    # .venv\Scripts\lsdsk.exe unter Windows
+```
+
+lsdsk braucht Python 3.15, und `uv sync` holt es, wenn es fehlt. `dev` ist ein
+Extra, ein einfaches `uv sync` installiert lsdsk also ohne die Test- und
+Lint-Werkzeuge.
+
+Das Projekt zielt auf Linux und Windows. Die Testsuite läuft auch unter macOS,
+und mitgelieferte Aufnahmen prüfen den Leser jeder Plattform auch auf den anderen
+Plattformen.
+
+### Die Sperrdatei
+
+`uv.lock` legt jede Abhängigkeit, auch transitive, auf eine genaue Version und auf
+die Prüfsummen ihrer Dateien fest. Die Einstellung `exclude-newer` unter
+`[tool.uv]` in `pyproject.toml` hält Veröffentlichungen heraus, die jünger als
+7 Tage sind. So führen Sie genau den festgelegten Stand aus:
+
+```bash
+uv sync --locked
 .venv/bin/lsdsk --version
 ```
 
-Python 3.11 oder neuer. Das Projekt zielt auf Linux und Windows; die Testsuite
-läuft auf beiden, und die plattformabhängigen Leser werden über mitgelieferte
-Aufnahmen auch auf der jeweils anderen Plattform geübt.
+Das veröffentlichte Paket nennt nur Untergrenzen, die Sperrdatei schützt eine
+Installation also nicht. Das tut die Wartezeit in der
+[Installationszeile](INSTALL.md#lsdsk-installieren).
+
+### Einen Checkout oder ein Wheel installieren
+
+Um eine unveröffentlichte Version in den PATH zu legen, führen Sie dies im
+Checkout aus:
+
+```bash
+uv tool install --managed-python --python 3.15 --compile-bytecode --exclude-newer "7 days" --exclude-newer-package "lsdsk=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" --exclude-newer-package "pwshpy=false" --exclude-newer-package "fake-winreg=false" --exclude-newer-package "lib-registry=false" .
+```
+
+Für eine Maschine ohne Checkout bauen Sie ein Wheel, kopieren es dorthin und geben
+seinen Pfad anstelle des Punkts an:
+
+```bash
+make build                   # schreibt dist/lsdsk-<version>-py3-none-any.whl
+```
 
 ## Das Bausystem
 
@@ -43,7 +86,7 @@ Den Rest zeigt `make help`, und die Optionen eines Befehls `bmk <befehl> --help`
 ## Tests
 
 ```bash
-make test                    # die Prüfkette, und das, was die CI ausführt
+make test                    # die Prüfkette
 .venv/bin/python -m pytest tests/ -q          # nur pytest, schneller beim Arbeiten
 .venv/bin/python -m pytest tests/ -q -k trend # ein Bereich
 ```
@@ -96,10 +139,11 @@ Firmwarestände und jede Messung sind wie aufgenommen.
 Jede ist danach benannt, was sie enthält, und nicht danach, woher sie kommt; ein
 Test, der eine nennt, sagt damit, was er prüft: `linux-sas-hba`,
 `linux-nvme-board`, `linux-minimal`, `linux-usb-ehci`, `linux-zfs-filesystems`,
-`linux-ext4-xfs-filesystems`, `linux-btrfs-raid1-zoned-xfs`, `windows-ahci`, `windows-usb-uas`, `windows-chipset-switch`. `linux-sas-hba-later` ist
-dieselbe Aufnahme zu einem späteren Zeitpunkt, und die beiden teilen sich
-absichtlich einen Hostnamen, weil die Verlaufstests ihn brauchen: der Speicher
-weigert sich, zwei Maschinen zu vermischen.
+`linux-ext4-xfs-filesystems`, `linux-btrfs-raid1-zoned-xfs`, `windows-ahci`,
+`windows-usb-uas`, `windows-chipset-switch`, `windows-storage-spaces`.
+`linux-sas-hba-later` ist dieselbe Aufnahme zu einem späteren Zeitpunkt, und die
+beiden teilen sich absichtlich einen Hostnamen, weil die Verlaufstests ihn
+brauchen: der Speicher weigert sich, zwei Maschinen zu vermischen.
 
 Auffrischen oder neu anlegen:
 
@@ -150,20 +194,27 @@ Die Workflows liegen in `.github/workflows/` und werden von einer externen
 Vorlage verwaltet. **Bearbeiten Sie sie nicht in diesem Repository**; ändern Sie
 sie in der Vorlage und verteilen Sie sie neu.
 
-| Workflow                     | Wann                     |
-|------------------------------|--------------------------|
-| `default_cicd_public.yml`    | Push und Pull Request    |
-| `default_release_public.yml` | Beim Veröffentlichen     |
-| `codeql.yml`                 | Wöchentlich, plus Pushes |
+| Workflow                     | Wann                                   |
+|------------------------------|----------------------------------------|
+| `default_cicd_public.yml`    | Jede Nacht und von Hand                |
+| `default_release_public.yml` | Beim Push eines `v*`-Tags und von Hand |
+| `codeql.yml`                 | Jede Woche und von Hand                |
+
+Ein Push oder ein Pull Request startet keinen CI-Lauf, es entscheidet also
+`make test` auf Ihrer Maschine. Der Workflow zum Veröffentlichen baut und
+veröffentlicht nur. Er führt keine Tests aus.
 
 Veröffentlicht wird über bmk (`make release` / `make ship`), das `vX.Y.Z` an der
-Version taggt, die bereits in `pyproject.toml` steht, und sie veröffentlicht.
-Keines von beidem hebt die Version an: das ist die getrennte Familie
-`make bump-patch` / `bump-minor` / `bump-major`, und zuerst anzuheben würde die
-neue Nummer taggen und die committete überspringen. Die Veröffentlichung
-authentifiziert sich entweder mit dem Secret `PYPI_API_TOKEN` oder, wenn dieses
-Secret fehlt, über einen Trusted Publisher bei PyPI mit der OIDC-Identität des
-Workflows.
+Version taggt, die bereits in `pyproject.toml` steht, und das Tag pusht. Das Tag
+startet den Workflow zum Veröffentlichen, der das Paket auf PyPI veröffentlicht.
+Keiner der beiden Befehle hebt die Version an: das tun `make bump-patch`, `make
+bump-minor` und `make bump-major`. Heben Sie sie nicht an, wenn die Version in
+`pyproject.toml` noch nicht veröffentlicht ist, sonst wird diese Version
+übersprungen.
+
+Der Workflow authentifiziert sich nur über einen Trusted Publisher bei PyPI, mit
+seiner OIDC-Identität. Er bricht vor dem Hochladen ab, wenn es ein Secret
+`PYPI_API_TOKEN` gibt.
 
 Die Version steht in `pyproject.toml` und wird in `__init__conf__.py` und
 `.claude-plugin/plugin.json` gespiegelt; `tests/test_metadata_sync.py` schlägt

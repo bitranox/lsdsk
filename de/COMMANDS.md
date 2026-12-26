@@ -53,8 +53,10 @@ der folgt. `--expand-virtual` wird auch nach `topology`, `disks` und `tui`
 angenommen, weil genau das in der Zeile steht, die jene Geräte zusammenzählt.
 `--tree-density` wird auch nach `topology` angenommen, und die interaktive
 Ansicht schaltet dieselbe Einstellung mit `d` auf ihrer Topologieseite weiter.
-Jede Ansicht öffnet auf `storage-only` und sagt in einer Zeile über dem Baum,
-was sie zeichnet und wie Sie mehr anfordern.
+`--replay` wird auch nach jedem Befehl angenommen, der Hardware liest, und
+`--profile` auch nach `config` und `config-deploy`. Jede Ansicht öffnet auf
+`storage-only` und sagt in einer Zeile über dem Baum, was sie zeichnet und wie
+Sie mehr anfordern.
 
 | Option                                                    | Tut                                                                                             |
 |-----------------------------------------------------------|-------------------------------------------------------------------------------------------------|
@@ -101,6 +103,10 @@ die Ihre Shell aus `-o -` anlegt, bekommt Ihre umask, setzen Sie also vorher
 `lsdsk logdemo` nimmt `--theme classic|dark|neon|pastel` und wählt damit, in
 welchem der mitgelieferten Protokollthemen die Vorschau dargestellt wird.
 
+Die Optionen von `config`, `config-deploy` (`--target`, `--force`, `--permissions`,
+`--no-permissions`, `--dir-mode`, `--file-mode`) und `config-generate-examples`
+(`--destination`, `--force`) beschreibt [CONFIG.md](CONFIG.md#cli-befehle).
+
 `--format json` liefert einen maschinenlesbaren Umschlag, der den erzeugenden
 Befehl nennt, bei jedem Befehl, der Daten erzeugt, außer `report`, dessen
 maschinenlesbare Form `lsdsk snapshot` ist. Die Exit-Codes sind `0`, wenn nichts
@@ -108,50 +114,50 @@ zu tun ist, und `1`, wenn eine Warnung oder ein kritischer Befund vorliegt, es
 passt also unmittelbar in eine Überwachungsprüfung. Fehler folgen den
 sysexits-Konventionen statt einem einzigen Code: `2` für eine Befehlszeile, die
 der Parser ablehnt, also eine unbekannte Option, einen unbekannten Befehl, ein
-fehlendes Pflichtargument, eine ungültige `--format`-Wahl, ein `--dir-mode`
-oder `--file-mode`, der kein reiner Oktalmodus ist, oder eine
-`--set`-Überschreibung, die das Werkzeug nicht unterbringt - ein Schlüssel, den
-einer seiner eigenen Abschnitte (`thresholds`, `display`, `history`) nicht hat,
-ein Abschnitt, der sich nur um einen Tippfehler von einem dieser unterscheidet,
-oder ein Wert, der tiefer als 95 Ebenen verschachtelt ist. Ein Abschnitt, der
-keinem davon ähnelt, wird unverändert durchgereicht, weil er einer Bibliothek
-oder einem anderen Nutzer derselben Dateien gehört; `--set bogus.key=1` ändert
-also nichts und lässt den Exit-Code, den der Lauf ohnehin gehabt hätte; `13`,
-wenn etwas ein Recht
-braucht, das dieser Lauf nicht hat - ein `config-deploy`-Ziel, das root
+fehlendes Pflichtargument, eine ungültige `--format`-Wahl, ein `--dir-mode` oder
+`--file-mode`, der kein reiner Oktalmodus ist, oder eine `--set`-Überschreibung,
+die das Werkzeug nicht unterbringt - ein Schlüssel, den einer seiner eigenen
+Abschnitte (`thresholds`, `display`, `history`) nicht hat, ein Abschnitt, der
+sich nur um einen Tippfehler von einem dieser unterscheidet, oder ein Wert, der
+tiefer als 95 Ebenen verschachtelt ist. Ein Abschnitt, der keinem davon ähnelt,
+wird unverändert durchgereicht, weil er einer Bibliothek oder einem anderen
+Nutzer derselben Dateien gehört; `--set bogus.key=1` ändert also nichts und
+lässt den Exit-Code, den der Lauf ohnehin gehabt hätte; `13`, wenn etwas ein
+Recht braucht, das dieser Lauf nicht hat - ein `config-deploy`-Ziel, das root
 verlangt, eine Konfigurationsdatei, die dieser Lauf nicht lesen darf, ein
-diagnostischer Lauf, dessen Hardwarelesung der Kernel rundweg
-verweigert, ein `snapshot`, dessen Ziel sich nicht schreiben lässt, und ein
-`config-generate-examples`, dessen Ziel das ebenso tut; `22` für
-ein Argument, mit dem das Werkzeug nichts anfangen
-kann, also einen Abschnitt, den `config --section` nennt und den es nicht gibt,
-oder einen `--profile`-Namen, den die Konfigurationsbibliothek ablehnt, einen Rechtemodus, den `config-deploy`
-ablehnt - konfiguriert, mit `--set` gegeben, oder ein
-`--set lib_layered_config.default_permissions`, das keine Tabelle ist -, und ebenso eine Option, die zum Befehl nicht
-passt, etwa `snapshot` mit `--replay`, oder mit `-o -` und `--format json`, was zwei
+diagnostischer Lauf, dessen Hardwarelesung der Kernel rundweg verweigert, ein
+`snapshot`, dessen Ziel sich nicht schreiben lässt, und ein
+`config-generate-examples`, dessen Ziel das ebenso tut; `22` für ein Argument,
+mit dem das Werkzeug nichts anfangen kann, also `tui` ohne Terminal, `record`
+mit `--no-record`, einen Abschnitt, den `config --section` nennt und den es
+nicht gibt, oder einen `--profile`-Namen, den die Konfigurationsbibliothek
+ablehnt, einen Rechtemodus, den `config-deploy` ablehnt - konfiguriert, mit
+`--set` gegeben, oder ein `--set lib_layered_config.default_permissions`, das
+keine Tabelle ist -, und ebenso eine Option, die zum Befehl nicht passt, etwa
+`snapshot` mit `--replay`, oder mit `-o -` und `--format json`, was zwei
 Dokumente auf einen Datenstrom legen würde, oder `-o -`, während auch die
-Protokollkonsole auf die Standardausgabe schreibt; `70`, wenn dieses Werkzeug selbst
-kaputtgegangen ist, also eine Ausnahme, die kein Befehl behandelt hat, und damit
-ein zu meldender Fehler statt einer Aussage über die Maschine; `74`, wenn ein
-Schreibvorgang, den das Werkzeug ausführen sollte, aus einem anderen Grund als
-fehlenden Rechten scheiterte - ein volles Ziel, ein Ziel, das es nicht geben kann,
-eine Standardausgabe, die die Ausgabe ablehnte oder geschlossen ist; `78` für eine
-Konfiguration, die dieses Werkzeug nicht laden kann, für eine Konfiguration,
-die `config --format json` nicht schreiben kann, weil sie tiefer verschachtelt
-ist, als der JSON-Schreiber dieser Plattform trägt (98 Ebenen unter Windows;
-`--format human` gibt sie aus), für eine Datei, die keine
-von dieser Fassung lesbare Aufnahme ist, für einen Zählerverlauf, den `record`
-nicht lesen kann, oder für eine Plattform ohne Hardwareleser; und `130` für einen
-mit Strg-C abgebrochenen Lauf. Behandeln Sie alles über `1` als "hat die Frage
-nicht beantwortet".
+Protokollkonsole auf die Standardausgabe schreibt; `70`, wenn dieses Werkzeug
+selbst kaputtgegangen ist, also eine Ausnahme, die kein Befehl behandelt hat,
+und damit ein zu meldender Fehler statt einer Aussage über die Maschine; `74`,
+wenn ein Schreibvorgang, den das Werkzeug ausführen sollte, aus einem anderen
+Grund als fehlenden Rechten scheiterte - ein volles Ziel, ein Ziel, das es nicht
+geben kann, eine Standardausgabe, die die Ausgabe ablehnte oder geschlossen ist;
+`78` für eine Konfiguration, die dieses Werkzeug nicht laden kann, für eine
+Konfiguration, die `config --format json` nicht schreiben kann, weil sie tiefer
+verschachtelt ist, als der JSON-Schreiber dieser Plattform trägt (98 Ebenen
+unter Windows; `--format human` gibt sie aus), für eine Datei, die keine von
+dieser Fassung lesbare Aufnahme ist, für einen Zählerverlauf, den `record` nicht
+lesen kann, für eine Plattform ohne Hardwareleser, oder für ein
+`install-shortcut`, das keinen Desktop-Ordner oder nichts zum Starten findet;
+und `130` für einen mit Strg-C abgebrochenen Lauf. Behandeln Sie alles über `1`
+als "hat die Frage nicht beantwortet".
 
 `70` gibt es, damit eine Überwachungsprüfung eine ausfallende Platte von einem
-kaputten Werkzeug unterscheiden kann. Vorher hinterließen beide `1`, und der
-einzige Weg herauszufinden, welches von beiden vorlag, war der Fließtext auf
-stderr, den eine Prüfung nicht lesen kann. Entschieden wird nach der Herkunft
-des Codes und nie nach der Zahl: ein `OSError` trägt eine errno, die etwas
-bedeutet, und EPERM ist selbst `1`, eine Verweigerung des Kernels behält also
-ihren eigenen Code, statt hier als Fehler des Werkzeugs gemeldet zu werden.
+kaputten Werkzeug unterscheiden kann, ohne den Fließtext auf stderr zu lesen.
+Entschieden wird nach der Herkunft des Codes und nie nach der Zahl: ein
+`OSError` trägt eine errno, die etwas bedeutet, und EPERM ist selbst `1`, eine
+Verweigerung des Kernels behält also ihren eigenen Code, statt hier als Fehler
+des Werkzeugs gemeldet zu werden.
 
 Jeder Umschlag trägt neben `command` und `data` auch `ok` und `skipped`, und
 gemeinsam sagen die beiden, ob die Antwort VOLLSTÄNDIG ist, nicht ob sie
@@ -176,17 +182,16 @@ und eine Verweigerung neben sich hat, wurde nicht gemessen; einer, der fehlt und
 keine hat, wurde von der Platte nicht veröffentlicht.
 
 Ein Lauf, der in `--format json` FEHLSCHLÄGT, antwortet ebenfalls in diesem
-Format, statt zu verstummen: ein Objekt auf stdout mit `ok: false`, dem
-`command`, das fehlgeschlagen ist, und einem `error` aus `{type, message}`. Der
-`type` ist der Name des Exit-Codes selbst - `CONFIG_ERROR`, `INVALID_ARGUMENT`, `IO_ERROR`,
-`PERMISSION_DENIED` oder `USAGE_ERROR` -, er kann dem Code, den der Prozess
-hinterlässt, also nicht widersprechen. Ein Absturz (70) schreibt keinen Umschlag,
-und 1 ist ein Urteil über die Platten, kein Fehler. Derselbe Satz geht weiterhin an stderr,
-für jemanden, der mitliest, und ein Fehlschlag im menschenlesbaren Modus legt
-nach wie vor nichts auf stdout. Zuvor schrieb ein fehlgeschlagener JSON-Lauf
-überhaupt nichts: eine `jq`-Pipeline konnte ihn nicht von einem Befehl
-unterscheiden, der keine Daten erzeugte, und die Meldung mit dem Grund lag auf
-dem Strom, den sie nicht las.
+Format, statt zu verstummen, damit eine `jq`-Pipeline einen gescheiterten Lauf
+von einem Befehl unterscheiden kann, der keine Daten erzeugt hat: ein Objekt auf
+stdout mit `ok: false`, dem `command`, das fehlgeschlagen ist, und einem `error`
+aus `{type, message}`. Der `type` ist der Name des Exit-Codes selbst -
+`CONFIG_ERROR`, `INVALID_ARGUMENT`, `IO_ERROR`, `PERMISSION_DENIED` oder
+`USAGE_ERROR` -, er kann dem Code, den der Prozess hinterlässt, also nicht
+widersprechen. Ein Absturz (70) schreibt keinen Umschlag, und 1 ist ein Urteil
+über die Platten, kein Fehler. Derselbe Satz geht weiterhin an stderr, für
+jemanden, der mitliest, und ein Fehlschlag im menschenlesbaren Modus legt nichts
+auf stdout.
 
 `lsdsk record` ist die eine Ausnahme, und zwar eine gewollte: Kann es die
 Messung nicht ablegen - ein Speicher, den es nicht lesen kann (`78`), ein
@@ -270,12 +275,10 @@ fehlende Zahl wird nie für eine ruhige gehalten. Der Exit-Code bleibt das Urtei
 `lsdsk --no-record record` wird mit `22` abgelehnt statt befolgt. Bei jedem
 anderen Befehl bedeutet die Option „die Zähler gegen den Speicher beurteilen,
 ohne diese Messung aufzunehmen“, und das ergibt Sinn; bei `record`, dessen
-einzige Aufgabe das Aufnehmen dieser Messung ist, bleibt nichts zu tun. Still
-befolgt war es das Schlechteste aus beidem - Exit `0`, nichts abgelegt, und in
-der menschenlesbaren Form, die ein Timer ausführt, kein Wort auf einem der
-beiden Ströme -, ein Sammler, der die Option von einem Wrapper geerbt hat, nahm
-also nie etwas auf und sagte es nie. Die Ablehnung nennt, was stattdessen zu tun
-ist, so wie `snapshot` es bei einem globalen `--replay` tut.
+einzige Aufgabe das Aufnehmen dieser Messung ist, bleibt nichts zu tun. Würde
+sie befolgt, nähme ein Timer, der die Option von einem Wrapper geerbt hat, nie
+etwas auf und sagte es nie. Die Ablehnung nennt, was stattdessen zu tun ist, so
+wie `snapshot` es bei einem globalen `--replay` tut.
 
 Eine Befehlszeile, die der Parser ablehnt, wird ebenso beantwortet, als
 `USAGE_ERROR` und Exit `2`, und der Usage-Block geht unverändert an stderr.
