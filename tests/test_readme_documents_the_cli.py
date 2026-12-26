@@ -37,8 +37,10 @@ PAGES = ROOT / "PAGES.md"
 
 #: The README and the documents split out of it, which between them hold every
 #: claim the README used to make on its own. INSTALL.md and CONFIG.md are NOT
-#: here: they document uv's flags and POSIX file modes, where `--extra`, `--with`
-#: and a `-r--r--r--` mode string would be read as invented lsdsk options.
+#: here: they document uv's flags in prose and POSIX file modes, where `--extra`,
+#: `--with` and a `-r--r--r--` mode string would be read as invented lsdsk options.
+#: The README quotes uv too, but only as whole command lines, which
+#: `_without_uv_options` reads.
 _ENGLISH_DOCS = (README, COMMANDS, PAGES, ROOT / "REPORT.md", ROOT / "FINDINGS.md", ROOT / "WHY.md")
 
 #: The German twins of those, which carry the same flags. An option string is
@@ -139,13 +141,43 @@ def _global_option_table() -> list[str]:
     return rows
 
 
+#: A uv command line up to the package it names: everything in between is uv's.
+_UV_COMMAND = re.compile(r"^\s*(?:uvx|uv tool (?:install|run))\s.*?(?<=\s)(?=lsdsk(?:@latest)?(?:\s|$))")
+
+
+def _without_uv_options(text: str) -> str:
+    """The text with uv's own options cut from its command lines, and nothing else.
+
+    Only the part before the package name goes. What follows `lsdsk@latest` on a
+    uvx line is handed to lsdsk, so an invented option there still has to fail,
+    and a uv line that never names the package is left whole for the same reason.
+    """
+    return "\n".join(_UV_COMMAND.sub("", line) for line in text.splitlines())
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    ("line", "options_left"),
+    [
+        ('uv tool install --python 3.15 --exclude-newer-package "lsdsk=false" lsdsk', []),
+        ("uvx --managed-python --python 3.15 lsdsk@latest report", []),
+        ("uvx --managed-python lsdsk@latest --invented", ["--invented"]),
+        ("lsdsk --invented report", ["--invented"]),
+        ("uv tool install --invented", ["--invented"]),
+    ],
+)
+def test_only_the_uv_half_of_a_command_line_is_set_aside(line: str, options_left: list[str]) -> None:
+    """The exemption for uv must not reach an option lsdsk itself would be given."""
+    assert re.findall(r"(--[a-z][a-z-]+)", _without_uv_options(line)) == options_left
+
+
 @pytest.mark.os_agnostic
 def test_the_documentation_invents_no_option() -> None:
     """An option the docs name but the CLI refuses reads as a broken tool."""
     documented = {
         option: doc.name
         for doc in USER_DOCS
-        for option in re.findall(r"(--[a-z][a-z-]+)", doc.read_text(encoding="utf-8"))
+        for option in re.findall(r"(--[a-z][a-z-]+)", _without_uv_options(doc.read_text(encoding="utf-8")))
     }
     every_screen = help_of() + "".join(help_of(command) for command in registered_commands())
     # Two controls. The first is the original: a flag that exists nowhere has

@@ -2,16 +2,53 @@
 
 **English** | [Deutsch](de/DEVELOPMENT.md)
 
+How to set up a checkout, run the tests and release. Back to the [README](README.md).
+
 ## Setting up
 
+[Install or update uv](INSTALL.md#install-or-update-uv) first, then:
+
 ```bash
+git clone https://github.com/bitranox/lsdsk.git
+cd lsdsk
 uv sync --extra dev          # creates .venv with the dev tools
+.venv/bin/lsdsk --version    # .venv\Scripts\lsdsk.exe on Windows
+```
+
+lsdsk needs Python 3.15, and `uv sync` fetches it if it is missing. `dev` is an extra, so a plain
+`uv sync` installs lsdsk without the test and lint tools.
+
+The project targets Linux and Windows. The test suite also runs on macOS, and committed captures
+exercise each platform's reader on the other platforms.
+
+### The lock file
+
+`uv.lock` pins every dependency, transitive ones included, to an exact version and to the hashes of
+its files. The `exclude-newer` setting under `[tool.uv]` in `pyproject.toml` keeps releases younger
+than 7 days out of it. To run exactly the locked tree:
+
+```bash
+uv sync --locked
 .venv/bin/lsdsk --version
 ```
 
-Python 3.11 or newer. The project targets Linux and Windows; the test suite runs
-on either, and the platform-specific readers are exercised off-platform through
-committed captures.
+The published package declares only lower bounds, so the lock does not protect an installation. The
+cooldown in the [install line](INSTALL.md#install-lsdsk) does.
+
+### Installing a checkout or a wheel
+
+To put an unreleased version on your PATH, run this in the checkout:
+
+```bash
+uv tool install --managed-python --python 3.15 --compile-bytecode --exclude-newer "7 days" --exclude-newer-package "lsdsk=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" --exclude-newer-package "pwshpy=false" --exclude-newer-package "fake-winreg=false" --exclude-newer-package "lib-registry=false" .
+```
+
+For a machine without a checkout, build a wheel, copy it there and give its path in place of the
+dot:
+
+```bash
+make build                   # writes dist/lsdsk-<version>-py3-none-any.whl
+```
 
 ## The build system
 
@@ -43,7 +80,7 @@ options.
 ## Tests
 
 ```bash
-make test                    # the gate, and what CI runs
+make test                    # the gate
 .venv/bin/python -m pytest tests/ -q          # pytest alone, faster while iterating
 .venv/bin/python -m pytest tests/ -q -k trend # one area
 ```
@@ -91,8 +128,8 @@ are. Models, firmware revisions and every measurement are as captured.
 Each is named for what it holds rather than where it came from, so a test
 naming one says what it is testing: `linux-sas-hba`, `linux-nvme-board`,
 `linux-minimal`, `linux-usb-ehci`, `linux-zfs-filesystems`, `linux-ext4-xfs-filesystems`,
-`linux-btrfs-raid1-zoned-xfs`, `windows-ahci`, `windows-usb-uas`, `windows-chipset-switch`. `linux-sas-hba-later` is the same capture
-taken later, and the two deliberately share a hostname because the history
+`linux-btrfs-raid1-zoned-xfs`, `windows-ahci`, `windows-usb-uas`, `windows-chipset-switch`,
+`windows-storage-spaces`. `linux-sas-hba-later` is the same capture taken later, and the two deliberately share a hostname because the history
 tests need it - the store refuses to mix two machines.
 
 Refresh or add one with:
@@ -139,18 +176,23 @@ Workflows live in `.github/workflows/` and are managed by an external template.
 **Do not edit them in this repository**; change them in the template and
 redistribute.
 
-| Workflow                     | When                  |
-|------------------------------|-----------------------|
-| `default_cicd_public.yml`    | Push and pull request |
-| `default_release_public.yml` | Publishing a release  |
-| `codeql.yml`                 | Weekly, plus pushes   |
+| Workflow                     | When                              |
+|------------------------------|-----------------------------------|
+| `default_cicd_public.yml`    | Every night, and by hand          |
+| `default_release_public.yml` | A push of a `v*` tag, and by hand |
+| `codeql.yml`                 | Every week, and by hand           |
+
+A push or a pull request starts no CI run, so `make test` on your machine is what decides. The
+release workflow only builds and publishes. It runs no tests.
 
 Releasing goes through bmk (`make release` / `make ship`), which tags `vX.Y.Z`
-at the version already in `pyproject.toml` and publishes it. Neither bumps: that
-is the separate `make bump-patch` / `bump-minor` / `bump-major` family, and
-bumping first would tag the new number and skip publishing the committed one. Publishing authenticates either with a
-`PYPI_API_TOKEN` secret or, when that secret is absent, through a PyPI Trusted
-Publisher using the workflow's OIDC identity.
+at the version already in `pyproject.toml` and pushes the tag. The tag starts the release workflow, which publishes to
+PyPI. Neither command bumps the version: `make bump-patch`, `make bump-minor`
+and `make bump-major` do that. Do not bump when the version in `pyproject.toml`
+is not released yet, or that version is skipped.
+
+The workflow authenticates only through a PyPI Trusted Publisher, using its OIDC
+identity. It stops before uploading if a `PYPI_API_TOKEN` secret exists.
 
 The version lives in `pyproject.toml` and is mirrored in `__init__conf__.py` and
 `.claude-plugin/plugin.json`; `tests/test_metadata_sync.py` fails when either

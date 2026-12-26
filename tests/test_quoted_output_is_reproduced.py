@@ -184,6 +184,13 @@ def _twinned(block: QuotedBlock) -> tuple[QuotedBlock, QuotedBlock]:
 _SAS_HISTORY = ("linux-sas-hba", "linux-sas-hba-later")
 
 QUOTED: tuple[QuotedBlock, ...] = (
+    QuotedBlock(
+        document="README.md",
+        first_line="lsdsk <version>  linux-sas-hba",
+        argv=("report", *_replay("linux-sas-hba")),
+        width=100,
+        exit_code=1,
+    ),
     # One recorded sample, because the page quotes a `Counter trends` section and
     # a machine with no history prints an explanation in its place.
     *_twinned(
