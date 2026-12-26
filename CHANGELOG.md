@@ -19,6 +19,7 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 - The documentation is reorganised, in English and German: a shorter README that starts with why
   lsdsk exists, one install page for uv only, and the options, exit codes and settings on their own
   pages. The pip and pipx instructions are gone.
+- Runtime floors raised: `lib_layered_config>=9.2.1` and `pwshpy>=1.25.0`.
 
 ### Fixed
 

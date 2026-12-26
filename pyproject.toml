@@ -8,7 +8,7 @@ dependencies = [
     "rich-click>=1.9.9",
     "lib_cli_exit_tools>=2.5.0",
     "lib_log_rich>=8.3.1",
-    "lib_layered_config>=9.1.1",
+    "lib_layered_config>=9.2.1",
     "pydantic>=2.14.4",
     "pydantic-core",  # --set values as JSON (adapters/setting_value.py); ships with pydantic
     "rich>=15.0.0",
@@ -19,7 +19,7 @@ dependencies = [
     # 1.11.0 is the floor: from it a .lnk refused for lack of rights raises NativeAccessDeniedError,
     # a PermissionError, so install-shortcut exits 13 for it (1.9.0 added run-as-Administrator);
     # 1.17.0 drops orjson.
-    "pwshpy>=1.17.0",
+    "pwshpy>=1.25.0",
     "click>=8.5.1", # Imported directly (adapters/cli/main.py, exit_codes.py), not only through rich-click.
     "pydantic-core>=2.50.5", # Imported directly (validation.py, cli/envelope.py, history/store.py); pydantic pins its version.
     "python-dotenv>=1.2.4", # adapters/logging/setup.py reads the LOG_* lines of a .env itself.
@@ -56,10 +56,10 @@ Issues = "https://github.com/bitranox/lsdsk/issues"
 dev = [
   "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
-  "pytest-xdist>=3.8.0",
+  "pytest-xdist>=3.9.0",
   "pytest-asyncio>=1.5.0",
-  "hypothesis>=6.170.29",
-  "ruff>=0.17.6",
+  "hypothesis>=6.177.1",
+  "ruff>=0.17.8",
   "pyright[nodejs]>=1.1.414",
   "bandit>=1.9.4",
   # 1.5.1 was yanked upstream (unintended breaking changes) and has ZERO candidates, so a floor
@@ -77,19 +77,19 @@ dev = [
   # Re-enable once codecov-cli relaxes its click<8.3.0 pin.
   # "codecov-cli>=11.2.8",
   "pip-audit>=2.10.1",
-  "import-linter>=2.17",
+  "import-linter>=2.18",
   "rtoml>=0.14.0",
-  "httpx2>=2.18.0",
+  "httpx2>=2.18.1",
   # Transitive CVE pins
   "click>=8.5.1",                # CVE-2026-7246
   "jaraco-context>=6.1.2",       # CVE-2025-23949
-  "python-multipart>=0.0.34",    # CVE-2025-24486
+  "python-multipart>=0.0.37",    # CVE-2025-24486
   "wheel>=0.48.0",               # CVE-2025-24049
   "pynacl>=1.6.2",               # CVE-2025-69277
-  "urllib3>=2.8.0",              # CVE-2025-66471, CVE-2025-66418
-  "virtualenv>=21.16.0",        # CVE-2025-22702
+  "urllib3>=2.8.1",              # CVE-2025-66471, CVE-2025-66418
+  "virtualenv>=21.19.0",        # CVE-2025-22702
   "certifi>=2026.11.20",         # GHSA-6q48-6c7w-9gw2, via requests (pip-audit, twine)
-  "filelock>=4.3.3",             # CVE-2026-112906, CVE-2026-112940, CVE-2026-112914, via virtualenv
+  "filelock>=4.7.0",             # CVE-2026-112906, CVE-2026-112940, CVE-2026-112914, via virtualenv
 ]
 
 [project.scripts]
