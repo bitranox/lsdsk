@@ -5,6 +5,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-26
+
 ### Changed
 
 - lsdsk needs Python 3.15. `uv` brings that Python along when the command asks for it:
