@@ -14,6 +14,15 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 - The desktop shortcut asks uv for its own Python 3.15. A shortcut an earlier version made does
   not, so on a machine that only has an older Python it stops starting lsdsk: run
   `lsdsk install-shortcut` once from this version to replace it.
+- The Claude Code skill installs lsdsk, or runs it once, with uv's own Python 3.15 and the 7-day
+  cooldown, and says how to spot and replace an old release. Its other examples are plain `lsdsk`.
+- The documentation is reorganised, in English and German: a shorter README that starts with why
+  lsdsk exists, one install page for uv only, and the options, exit codes and settings on their own
+  pages. The pip and pipx instructions are gone.
+
+### Fixed
+
+- SECURITY.md said GitHub's private vulnerability reporting was off. It is on, and the page links it.
 
 ## [1.16.11] - 2026-12-13
 
