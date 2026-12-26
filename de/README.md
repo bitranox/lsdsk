@@ -51,12 +51,13 @@ Das c't Magazin hat lsdsk am 17. September 2026 vorgestellt:
 - Es hat eine [interaktive Ansicht mit neun Seiten](PAGES.md), einen
   [gedruckten Bericht](REPORT.md) und für jedes Thema einen Befehl.
 - Es liest nur. Nichts, was es an ein Laufwerk oder einen Controller schickt, ändert dort etwas.
-- Es braucht weder `smartctl` noch `nvme` oder `lspci` und öffnet keine Netzwerkverbindung, außer Sie
-  schalten eine von [zwei Ausnahmen](SECURITY.md#unterprozesse-und-netzzugriff) ein.
+- Es braucht weder `smartctl` noch `nvme` oder `lspci`. Eine Netzwerkverbindung öffnet es
+  [nur, wenn Sie das wollen](SECURITY.md#unterprozesse-und-netzzugriff): um sein Protokoll an einen
+  Graylog-Server zu schicken oder um uv zu installieren.
 - Ohne root oder Administrator läuft es auch, aber dann
   [fehlen SMART-Werte, Fehlerzähler und einige Angaben zu den Anschlüssen](INSTALL.md#was-root-rechte-braucht).
   Die interaktive Ansicht fragt beim Start nach diesen Rechten.
-- In einem LXC-Container kann es diese Werte nicht lesen, auch nicht als root.
+- In einem LXC-Container kann es die meisten dieser Werte nicht lesen, auch nicht als root.
 
 ## Schnellstart
 

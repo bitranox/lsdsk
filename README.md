@@ -50,12 +50,13 @@ c't Magazin covered it on 17 September 2026, in German:
 - It has an [interactive view with nine pages](https://github.com/bitranox/lsdsk/blob/main/PAGES.md), a
   [printed report](https://github.com/bitranox/lsdsk/blob/main/REPORT.md) and a command for each topic.
 - It only reads. Nothing it sends to a drive or a controller changes anything there.
-- It needs no `smartctl`, `nvme` or `lspci`, and it opens no network connection unless you turn on
-  one of [two exceptions](https://github.com/bitranox/lsdsk/blob/main/SECURITY.md#subprocess-and-network-surface).
+- It needs no `smartctl`, `nvme` or `lspci`. It opens a network connection
+  [only when you want it to](https://github.com/bitranox/lsdsk/blob/main/SECURITY.md#subprocess-and-network-surface):
+  to send its log to a Graylog server, or to install uv.
 - Without root or Administrator it still runs, but
   [SMART values, error counters and some port details are missing](https://github.com/bitranox/lsdsk/blob/main/INSTALL.md#what-needs-root).
   The interactive view asks for these rights when it starts.
-- Inside an LXC container it cannot read those values, not even as root.
+- Inside an LXC container it cannot read most of these values, not even as root.
 
 ## Quick start
 
