@@ -13,9 +13,8 @@ ausgefallen, und das Bild wird genau dann trüb, wenn es scharf sein müsste:
 - Wie geht es den anderen am selben Controller?
 - Läuft alles mit der Verbindungsgeschwindigkeit, die es haben sollte?
 - Wo könnte ein weiteres Laufwerk hin, und ist Bandbreite da, um es zu speisen?
-- Gibt es Verkabelungs- oder Einschubprobleme, etwa CRC-Fehler, die sonst
-  niemandem auffallen?
-- Wie steht es um SMART?
+- Verursacht ein Kabel oder ein Einschub CRC-Fehler, die niemand bemerkt hat?
+- Was sagt SMART?
 
 Jede Antwort steckt irgendwo in `lspci`, `lsblk`, `smartctl` und `nvme`, in vier
 Formaten, die sich in nichts einig sind, und Sie setzen sie zum denkbar
@@ -79,5 +78,7 @@ immer nur eskaliert, erzieht Sie dazu, es zu ignorieren. Eines, das Ihnen sagt,
 wann Sie sich keine Sorgen machen müssen, ist an dem Tag glaubwürdig, an dem es
 sagt: dieses Laufwerk ersetzen.
 
-Im selben Geist veröffentlicht es eine Liste dessen, was es nicht wissen kann.
-Lesen Sie diese, bevor Sie irgendeine seiner Zahlen bei Ihrer Leitung zitieren.
+Im selben Geist gibt es eine Liste dessen, [was es Ihnen nicht sagen
+kann](../skills/lsdsk/SKILL.md#what-it-cannot-tell-you-so-do-not-assert-it)
+(Englisch). Lesen Sie diese, bevor Sie irgendeine seiner Zahlen bei Ihrer
+Leitung zitieren.

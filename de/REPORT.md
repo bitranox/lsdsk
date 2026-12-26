@@ -7,8 +7,9 @@
 Nichts muss ausgewählt und kein Unterbefehl erraten werden. Wer noch nicht
 weiß, was defekt ist, muss also auch nicht wissen, wonach er fragen soll. Was
 defekt ist, steht zuerst, sodass schon der erste Bildschirm alles Handelnswerte
-zeigt; und jeder Befehl in der Tabelle ist ein Abschnitt desselben Berichts, für
-den Fall, dass Sie bereits wissen, welchen Sie brauchen.
+zeigt; und jeder Abschnitt ist auch ein eigener Befehl, aufgeführt in
+[COMMANDS.md](COMMANDS.md#befehle), für den Fall, dass Sie bereits wissen,
+welchen Sie brauchen.
 
 ```
 lsdsk <version>  linux-sas-hba   19 disks on 5 controllers

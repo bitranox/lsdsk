@@ -84,7 +84,7 @@ Ein Fehlerzähler liegt in der nichtflüchtigen Tabelle des Laufwerks selbst. Er
 ihn nicht zurücksetzen. Genau das macht ihn vertrauenswürdig und zugleich für
 sich allein fast nutzlos: er sagt, wie viel Schaden es je gab, nie wann.
 
-Zwei Laufwerke einer Maschine zeigen es. Beide sind dasselbe Modell, beide
+Zwei Laufwerke in einem Server zeigen es. Beide sind dasselbe Modell, beide
 melden Hunderttausende CRC-Fehler der Schnittstelle. Eines hat in fünfzehn
 Stunden sechzehntausend dazubekommen. Das andere keinen einzigen, und seine
 eigene Lebensdauerrate sagt, dass in dieser Zeit ein paar hundert hätten
@@ -117,7 +117,7 @@ Schweigen zählt nur dann als Beleg, wenn die eigene Vorgeschichte des Laufwerks
 sagt, dass Fehler hätten auftauchen müssen: bei 430 Fehlern über zehntausend
 Stunden beweisen fünfzehn stille Stunden nichts, und das Werkzeug sagt das,
 statt anzudeuten, das Laufwerk sei in Ordnung. Eine feste Regel kann das nicht,
-und eine feste Wochenregel weist auf dieser Maschine jedes Laufwerk ab,
+und eine feste Wochenregel würde jedes Laufwerk in dieser Tabelle abweisen,
 einschließlich dessen, dessen Fehler nachweislich vorbei ist.
 
 Der Verlauf speist sich selbst. Jeder gewöhnliche Lauf legt eine Messung ab,
@@ -166,8 +166,8 @@ ignorieren.
 Eine Folge, die Sie kennen sollten, wenn Sie auf den Exit-Code alarmieren: ein
 Fehler, dessen Ende der Verlauf beweist, wird zu einem Hinweis herabgestuft, und
 ein Hinweis zählt nicht als handelnswert. Ein Rechner, dessen einzige Klage ein
-längst behobener Kabelfehler war, wandert von Exit `1` zu Exit `0`. Das ist die
-richtige Antwort, und es ist eine Änderung, wenn Sie einen Cron-Job daran binden.
+längst behobener Kabelfehler ist, endet also mit `1`, bis der Verlauf beweist,
+dass der Fehler vorbei ist, und danach mit `0`.
 
 ## Wo könnte diese Karte hin
 
@@ -193,11 +193,12 @@ als die sich die Hardware selbst meldet.
 
 Es sagt nicht, ob ein Anschluss ein M.2-Sockel oder ein Kartensteckplatz ist,
 und das ist Absicht. Die Steckplatztabelle der Firmware ist das Einzige, was die
-Bauform trägt, und auf drei hier vermessenen Boards nannte sie überhaupt keinen
-M.2-Sockel, während sie die meisten ihrer Busadressen falsch angab. Die Ansicht
-trägt stattdessen die Steckplatznummer des Boards, die Sie gegen das Handbuch
-halten. Ungenutzte Bandbreite wird berichtet, gleich ob ein Umstecken
-vorgeschlagen werden kann, denn die Zahl ist in beiden Fällen gemessen.
+Bauform trägt, und auf den drei Boards, auf denen sie verglichen wurde, nannte
+sie überhaupt keinen M.2-Sockel, während sie die meisten ihrer Busadressen
+falsch angab. Die Ansicht trägt stattdessen die Steckplatznummer des Boards, die
+Sie gegen das Handbuch halten. Ungenutzte Bandbreite wird berichtet, gleich ob
+ein Umstecken vorgeschlagen werden kann, denn die Zahl ist in beiden Fällen
+gemessen.
 
 ## Es sagt Ihnen, wessen Hardware Sie ansehen
 

@@ -89,8 +89,10 @@ Nicht geprüft:
 - Unter Windows kein Feld-für-Feld-Vergleich gegen `smartctl`, wie er unter
   Linux gemacht wurde. Und überhaupt keine PCIe-Fähigkeit einer Windows-Bridge,
   weil Windows für eine Bridge keine veröffentlicht; eine langsame Verbindung
-  wird dort gemeldet, ohne ihrem Anschluss angelastet zu werden. Die übrigen
-  Windows-Aufnahmen hier sind virtuelle Maschinen.
+  wird dort gemeldet, ohne ihrem Anschluss angelastet zu werden. Von den übrigen
+  eingecheckten Windows-Aufnahmen stammt `windows-chipset-switch` von einem
+  physischen Rechner, `windows-ahci` und `windows-storage-spaces` stammen von
+  virtuellen Maschinen.
 - Kein SAS-Expander und kein Hardware-RAID-Controller. Diese Hardware stand
   nicht zur Verfügung.
 
@@ -111,4 +113,6 @@ tun. Wenn hier etwas falsch ist, hat er dafür geradezustehen.
 
 ## Lizenz und Urheberschaft
 
-MIT, wie beim Rest des Projekts. Die Urheberschaft liegt beim menschlichen Autor.
+MIT, wie beim Rest des Projekts. Die mitgelieferte PCI-ID-Datenbank steht unter
+der 3-Klausel-BSD-Lizenz, siehe [NOTICE](../NOTICE). Die Urheberschaft liegt
+beim menschlichen Autor.

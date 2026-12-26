@@ -8,12 +8,13 @@ selbst tut, und nennen die Prüfungen, die vor einer Übernahme bestehen müssen
 
 ## 1. Der Ablauf im Überblick
 
-1. Forken und abzweigen - kurze Branch-Namen im Imperativ
+1. Forken und abzweigen. Nehmen Sie kurze Branch-Namen im Imperativ
    (`feature/cli-extension`, `fix/codecov-token`).
-2. Eng gefasste Commits - halten Sie unzusammenhängende Umbauten aus derselben
+2. Eng gefasste Commits anlegen. Halten Sie unzusammenhängende Umbauten aus derselben
    Änderung heraus.
-3. Vor dem Push lokal `make test` laufen lassen, siehe den Hinweis zur
-   Automatisierung weiter unten.
+3. Vor dem Push lokal `make test` laufen lassen, siehe
+   [Commits und Pushes](CONTRIBUTING.md#2-commits-und-pushes). Ein Pull Request startet keinen
+   CI-Lauf, diese Prüfung ist also die, die zählt.
 4. Dokumentation und Changelog-Einträge nachziehen, soweit die Änderung sie
    betrifft.
 5. Einen Pull Request öffnen und die zugehörigen Issues nennen.
@@ -120,8 +121,9 @@ elf Stellen, und `tests/test_fixture_serials.py` hält fest, an welchen.
 
 ## 7. Sicherheit und Konfiguration
 
-- Committen Sie niemals Geheimnisse. Tokens (Codecov, PyPI) gehören in `.env`
-  (von git ignoriert) oder in die CI-Secrets.
+- Committen Sie niemals Geheimnisse. Ein Codecov-Token gehört in `.env`
+  (von git ignoriert) oder in ein CI-Secret. Die Veröffentlichung auf PyPI braucht
+  kein Token.
 - Das Logging läuft durch den Scrubber von `lib_log_rich`. Ausgegebene
   Konfiguration bekommt ihren eigenen Schwärzungsdurchgang in
   `adapters/config/secrets.py`, der nicht am Logging-Pfad liegt. Ergänzen Sie
