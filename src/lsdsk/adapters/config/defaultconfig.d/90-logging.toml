@@ -175,7 +175,7 @@ backend_level = "WARNING"
 # Default: false
 # Environment Variable: LSDSK___LIB_LOG_RICH__ENABLE_JOURNALD=true
 # .env: LIB_LOG_RICH__ENABLE_JOURNALD=true
-# Note: Requires python3-systemd package or pip install systemd
+# Note: Requires the systemd Python bindings in lsdsk's own environment
 #       Silently disabled on non-Linux systems
 enable_journald = false
 
