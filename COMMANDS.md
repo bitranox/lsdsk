@@ -51,7 +51,9 @@ Every option below is global: it goes before the command, and it applies to
 whichever command follows. `--expand-virtual` is also accepted after `topology`,
 `disks` and `tui`, because that is what the line tallying those devices tells
 you to type. `--tree-density` is also accepted after `topology`, and the
-interactive view cycles the same setting with `d` on its topology page. Every
+interactive view cycles the same setting with `d` on its topology page.
+`--replay` is also accepted after every command that reads hardware, and
+`--profile` after `config` and `config-deploy`. Every
 view opens on `storage-only` and says in a line above the tree what it draws and
 how to ask for the rest.
 
@@ -97,6 +99,11 @@ file your shell creates from `-o -` takes your umask, so run `umask 077` first.
 `lsdsk logdemo` takes `--theme classic|dark|neon|pastel`, which picks
 which of the shipped logging themes the preview renders in.
 
+The options of `config`, `config-deploy` (`--target`, `--force`, `--permissions`,
+`--no-permissions`, `--dir-mode`, `--file-mode`) and `config-generate-examples`
+(`--destination`, `--force`) are described in
+[CONFIG.md](CONFIG.md#cli-commands).
+
 `--format json` gives a machine-readable envelope naming the command that
 produced it, on every command that produces data except `report`, whose
 machine-readable form is `lsdsk snapshot`. Exit codes are `0` for nothing
@@ -116,8 +123,8 @@ target that needs root, a configuration file this run is not allowed to read, a
 diagnostic run whose hardware read the kernel refuses
 outright, a `snapshot` whose destination refuses to be written, and a
 `config-generate-examples` whose destination does; `22` for an
-argument the tool cannot act on, which is a section
-`config --section` names that does not exist or a `--profile` name the
+argument the tool cannot act on, which is `tui` without a terminal,
+`record` given `--no-record`, a section `config --section` names that does not exist or a `--profile` name the
 configuration library rejects, a permission mode `config-deploy` refuses -
 configured, given with `--set`, or a `--set lib_layered_config.default_permissions`
 that is not a table -
@@ -132,13 +139,12 @@ output or is closed; `78` for a
 configuration this tool cannot load, a configuration `config --format json`
 cannot write because it nests deeper than that platform's JSON writer carries
 (98 levels on Windows; `--format human` prints it), a file that is not a
-snapshot this version reads, a counter-history store `record` cannot read, or a
-platform with no hardware reader; and `130` for a run interrupted with Ctrl-C.
+snapshot this version reads, a counter-history store `record` cannot read, a platform with no hardware
+reader, or an `install-shortcut` with no desktop folder or nothing to start; and `130` for a run interrupted with Ctrl-C.
 Treat anything above `1` as "did not answer the question".
 
 `70` exists so that a monitoring check can tell a failing drive from a broken
-tool. Both left `1` before it, and the only way to tell which you had was to read
-the prose on stderr, which a check cannot do. It is decided by where the code
+tool without reading the prose on stderr. It is decided by where the code
 came from and never by the number: an `OSError` carries an errno that means
 something, and EPERM is itself `1`, so a refusal the kernel gave keeps its own
 code rather than being reported as a bug here.
@@ -170,9 +176,8 @@ name - `CONFIG_ERROR`, `INVALID_ARGUMENT`, `IO_ERROR`, `PERMISSION_DENIED` or
 `USAGE_ERROR` - so it cannot disagree with the code the process leaves. A crash
 (70) writes no envelope, and 1 is a verdict about the drives rather than an
 error. The same sentence still goes to stderr for a person reading along, and a failure in
-human mode still puts nothing on stdout. Before this, a failing JSON run wrote
-nothing at all: a `jq` pipeline could not tell it from a command that produced
-no data, and the message explaining why was on the stream it was not reading.
+human mode puts nothing on stdout. So a `jq` pipeline can tell a failed run from
+a command that produced no data.
 
 `lsdsk record` is the one exception, and a deliberate one: when it cannot store
 the reading - a store it cannot read (`78`), a write the filesystem refused
@@ -248,10 +253,8 @@ is still the machine's verdict.
 `lsdsk --no-record record` is refused at `22` rather than obeyed. On every other
 command the flag means "judge the counters against the store without adding this
 reading to it", which is sensible; on `record`, whose only job is to add this
-reading, it leaves nothing to do. Obeyed quietly it was the worst of both - exit
-`0`, nothing stored, and in the human form, which is the one a timer runs, not a
-word on either stream - so a sampler that inherited the flag from a wrapper
-never recorded and never said so. The refusal names what to do instead, the way
+reading, it leaves nothing to do. If it were obeyed, a timer that inherited the
+flag from a wrapper would never record and never say so. The refusal names what to do instead, the way
 `snapshot` does for a global `--replay`.
 
 A command line the parser refuses answers the same way, as `USAGE_ERROR` and

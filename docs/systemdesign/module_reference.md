@@ -213,7 +213,8 @@ reading on the way in, and `ScanEnvelope` producing the JSON on the way out.
 
 ## CLI commands
 
-Nine of these are sections of the default report, which a bare `lsdsk` prints in full:
+Nine of these are sections of the page `lsdsk report` prints, which a bare `lsdsk` also prints when
+it is not at a terminal:
 `topology`, `controllers`, `disks`, `filesystems`, `health`, `smart`, `slots`, `trend` and `findings`. The rest
 stand alone. Every command that produces data takes `--format json` except `report`, whose
 machine-readable form is `lsdsk snapshot`; `tui`, `fail` and `logdemo` have no data to structure.
@@ -249,35 +250,35 @@ describes a ceiling rather than a fault. Anything above `1` means the command di
 answer the question, either because it was refused before it started or because this tool
 broke while it ran.
 
-| Code | Name                | Raised when                                                                                                                                                                                                                                                                                                                                                         |
-|------|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 0    | `SUCCESS`           | The command ran and found nothing actionable                                                                                                                                                                                                                                                                                                                        |
-| 1    | `GENERAL_ERROR`     | A scan found a warning or a critical, or an action failed; `record` that could read no drive's power-on hours                                                                                                                                                                                                                                                       |
-| 13   | `PERMISSION_DENIED` | A `config-deploy` target, a `config-generate-examples`, `snapshot` or `record` destination, or a device needs privilege this run does not have                                                                                                                                                                                                                      |
-| 22   | `INVALID_ARGUMENT`  | `config --section` named no section, a `--profile` was rejected, `snapshot` was given a global `--replay` or `-o -` with `--format json` or while the logging console writes to stdout, or `report` or `tui` was given `--format`, or `config-deploy` refused a permission mode (configured, from `--set`, or a `default_permissions` section `--set` as one value) |
-| 70   | `SOFTWARE_ERROR`    | An error inside this tool: an exception no command handled, which is a bug rather than a finding                                                                                                                                                                                                                                                                    |
-| 74   | `IO_ERROR`          | A write failed for a reason other than permission: a `snapshot` or `record` destination, a `config-deploy` or `config-generate-examples` file, or standard output itself refusing the output or closed                                                                                                                                                              |
-| 78   | `CONFIG_ERROR`      | A configuration file cannot be loaded, a file is not a snapshot this version reads, the counter-history store `record` would write cannot be read, lsdsk's own shipped configuration is missing, unreadable or corrupt, or this platform has no hardware reader                                                                                                     |
+| Code | Name | Raised when |
+|---|---|---|
+| 0 | `SUCCESS` | The command ran and found nothing actionable |
+| 1 | `GENERAL_ERROR` | A scan found a warning or a critical, or an action failed; `record` that could read no drive's power-on hours |
+| 13 | `PERMISSION_DENIED` | A `config-deploy` target, a `config-generate-examples`, `snapshot` or `record` destination, or a device needs privilege this run does not have |
+| 22 | `INVALID_ARGUMENT` | `config --section` named no section, `tui` ran without a terminal, `record` was given `--no-record`, a `--profile` was rejected, `snapshot` was given a global `--replay` or `-o -` with `--format json` or while the logging console writes to stdout, or `report` or `tui` was given `--format`, or `config-deploy` refused a permission mode (configured, from `--set`, or a `default_permissions` section `--set` as one value) |
+| 70 | `SOFTWARE_ERROR` | An error inside this tool: an exception no command handled, which is a bug rather than a finding |
+| 74 | `IO_ERROR` | A write failed for a reason other than permission: a `snapshot` or `record` destination, a `config-deploy` or `config-generate-examples` file, or standard output itself refusing the output or closed |
+| 78 | `CONFIG_ERROR` | A configuration file cannot be loaded, a file is not a snapshot this version reads, the counter-history store `record` would write cannot be read, lsdsk's own shipped configuration is missing, unreadable or corrupt, this platform has no hardware reader, or `install-shortcut` found no desktop folder or nothing to start |
 
-Two more are named in the enum and decided elsewhere:
+These are named in the enum too, and no command raises them as a refusal of its own:
 
-| Code      | Name          | Source  | Meaning                                                                                       |
-|-----------|---------------|---------|-----------------------------------------------------------------------------------------------|
-| 2         | `USAGE_ERROR` | Click   | A usage error: an unknown option or command, a missing argument, a bad choice, an absent path |
-| 130 / 143 | signals       | signals | Interrupt and terminate, translated by `lib_cli_exit_tools`                                   |
+| Code | Name          | Source  | Meaning                                                                                       |
+|------|---------------|---------|-----------------------------------------------------------------------------------------------|
+| 2    | `USAGE_ERROR` | Click   | A usage error: an unknown option or command, a missing argument, a bad choice, an absent path |
+| 130  | `SIGNAL_INT`  | lsdsk   | Ctrl-C, mapped by `code_for_an_unhandled_exception`                                           |
+| 143  | `SIGNAL_TERM` | signals | SIGTERM. Nothing here handles it, so the shell reports the signal's own default               |
 
 `2` is named here although click decides it, because this tool raises
 `click.UsageError` itself for a malformed `--set` and `click.BadParameter` for an
 unreadable octal mode, and because the failure envelope names the code it leaves
 with: a code with no name would be a hole in that contract. The name says only
-what every usage error has in common, which is the second thing it has to do -
-an earlier `FILE_NOT_FOUND = 2` read as though lsdsk had chosen 2 for the
-missing-file case alone.
+what every usage error has in common, so it does not read as though `2` stood
+for a missing file alone.
 
 Whatever the code, a failure in `--format json` is REPORTED in that format:
 `adapters/cli/envelope.fail` writes one `ErrorEnvelope` to stdout - `ok: false`,
 the invoked `command`, and an `error` of `{type, message}` - and the same
-sentence to stderr. One helper rather than a line at each of the twelve sites,
+sentence to stderr. One helper rather than a line at each call site,
 so the sentence a person reads and the `message` a machine reads are the one
 string: written separately they drift, and a bug report then describes the
 failure differently from the log line beside it. The `type` is
@@ -339,10 +340,10 @@ failure envelope goes there. `safe_console.echo` cannot tell a command's own
 output from a sentence about a code already decided, so both go through
 `write_unless_the_reader_left`, which catches the departed reader in both shapes
 it arrives in: an `OSError` from a write straight to the stream, and the
-`SystemExit(141)` that `echo` raises on stdout. Catching only the first left one
-identical refusal answering `78` in human mode and `141` in JSON mode, since only
-JSON mode writes its sentence to stdout, and a code that depends on the output
-format is exactly the collapse these codes exist to prevent.
+`SystemExit(141)` that `echo` raises on stdout. Catching only the first would let
+one identical refusal answer `78` in human mode and `141` in JSON mode, since only
+JSON mode writes its sentence to stdout, and the code must not depend on the
+output format.
 
 That rule has to hold for every writer, including the ones a library owns.
 `lib_log_rich` renders through rich, and rich's `Console.on_broken_pipe` points
@@ -352,20 +353,20 @@ STDOUT at the null device whichever stream broke, then raises `SystemExit(1)`. S
 AFTER `LOG_CONSOLE_STREAM` and every other source applied. For a `stdout` or
 `stderr` stream it builds the console on `safe_console.safe_stream(err=...)`, and
 for `both` on `safe_console.safe_stream_to_both()`, a tee whose two halves each
-keep their own stream's rule - left to the library, `both` became a tee over the
-raw streams and a departed stderr reader sent stdout to the null device. So rich
+keep their own stream's rule - left to the library, `both` is a tee over the
+raw streams, and a departed stderr reader sends stdout to the null device. So rich
 never sees a `BrokenPipeError` to handle, and the failure is answered on the stream
 that really broke. Deciding it by rewriting `console_stream` in the settings does
 not hold: the library reads the variable ahead of the configuration and overrides
 it. Nothing third-party is patched, and a stream of `custom` or `none` is left as
 configured. `logdemo` previews logging through a runtime of its own, and builds that
 one with `_guarded_console` too (`run_log_demo`): the library's `logdemo()` has no
-factory, and on the raw streams a departed stderr reader left `141` and discarded
+factory, and on the raw streams a departed stderr reader would leave `141` and discard
 stdout for the one command that exists to show what logging does.
 
 The library writes on a queue WORKER thread, where a raise ends that thread and
-nothing else: a `SystemExit(141)` there never reached the exit code, and the worker
-it killed left every later log line undelivered and the shutdown waiting out its
+nothing else: a `SystemExit(141)` there never reaches the exit code, and the worker
+it kills leaves every later log line undelivered and the shutdown waiting out its
 stop timeout. So a stdout failure met off the main thread is recorded rather than
 raised, and `flush_streams_or_leave` answers it after the logging shutdown has
 drained - `141` for a departed reader, `74` and its sentence for a refusal, ranked
@@ -374,8 +375,8 @@ against the run's own code as either would have been on the main thread.
 `safe_stream` takes no stream, only which of the two to follow, and reads it at
 each write. A process started with a descriptor closed has `sys.stdout` or
 `sys.stderr` set to None, and a writer that held the value it was handed could not
-tell that None from being told to follow stdout - which is how a closed stderr put
-log lines into the JSON on stdout. `main` stands in for a missing stream before any
+tell that None from being told to follow stdout, so a closed stderr would put log
+lines into the JSON on stdout. `main` stands in for a missing stream before any
 command runs (`safe_console.stand_in_for_missing_standard_streams`), so every
 printer finds a stream rather than picking a fallback of its own: a missing stdout
 refuses a write, which leaves `74`, and a missing stderr swallows one, because a

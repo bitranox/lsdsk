@@ -174,10 +174,10 @@ Deploy bundled default configuration to platform-specific directories.
 lsdsk config-deploy --target user
 
 # Deploy to system-wide location (requires privileges)
-sudo lsdsk config-deploy --target app
+sudo "$(command -v lsdsk)" config-deploy --target app
 
 # Deploy host-specific configuration
-sudo lsdsk config-deploy --target host
+sudo "$(command -v lsdsk)" config-deploy --target host
 
 # Deploy to multiple locations at once
 lsdsk config-deploy --target user --target host
@@ -194,14 +194,16 @@ lsdsk config-deploy --target user --profile production --force
 
 #### Deploying for Other Users
 
-To deploy user-level configuration for a different user account, use `sudo -u`:
+To deploy user-level configuration for a different user account, use `sudo -u`. The account needs a
+copy of lsdsk it can run. The one uv installs into your own home usually is not, so
+`/path/to/lsdsk` below stands for one that is:
 
 ```bash
 # Deploy user config for 'serviceaccount' user
-sudo -u serviceaccount lsdsk config-deploy --target user
+sudo -u serviceaccount /path/to/lsdsk config-deploy --target user
 
 # Deploy with a specific profile
-sudo -u serviceaccount lsdsk config-deploy --target user --profile production
+sudo -u serviceaccount /path/to/lsdsk config-deploy --target user --profile production
 
 # The config will be created at that user's home directory:
 # /home/serviceaccount/.config/lsdsk/config.toml
@@ -218,13 +220,13 @@ sudo -u serviceaccount lsdsk config-deploy --target user --profile production
 
 ```bash
 # System admin deploying app-wide config (all users)
-sudo lsdsk config-deploy --target app
+sudo "$(command -v lsdsk)" config-deploy --target app
 
 # System admin deploying for a service account
-sudo -u myservice lsdsk config-deploy --target user
+sudo -u myservice /path/to/lsdsk config-deploy --target user
 
 # System admin deploying host-specific config
-sudo lsdsk config-deploy --target host
+sudo "$(command -v lsdsk)" config-deploy --target host
 
 # Regular user deploying their own config (no sudo needed)
 lsdsk config-deploy --target user
@@ -463,8 +465,8 @@ travels in the JSON envelope under `pci_tree` whatever the display shows.
 
 `detail_height_percent` caps the detail panel in the interactive view - the box
 under the tables carrying the whole record of whatever the cursor is on, on the
-six pages that carry one (topology, controllers, disks, health, slots and
-trend): every
+seven pages that carry one (topology, controllers, disks, health, slots, trend
+and filesystems): every
 value the row had no column for, then the findings that name it with their
 reasoning and their remedy. It is a CEILING rather than a height, so a short
 record takes the lines it needs and a long one scrolls inside the panel. Set
@@ -564,8 +566,8 @@ somebody else's business.
 A misspelled SECTION is refused the same way, and it has to be judged first: the
 key check cannot see a wrong section, because it says nothing at all about a
 section this tool does not own - which is exactly what `threshold` looks like to
-it. Without this, one dropped letter moved the verdict from 16 findings to the
-shipped 5 at exit 1, with nothing on any stream:
+it. Otherwise one dropped letter would leave the shipped values in force without
+a word:
 
 ```
 $ lsdsk --set threshold.wear_warning_percent=1 findings
@@ -573,9 +575,30 @@ Error: Invalid override 'threshold.wear_warning_percent=1': there is no section 
 ```
 
 Only a CLOSE match is refused, so `lib_log_rich` and any other foreign namespace
-still pass through untouched. A section that resembles nothing owned - `a.b.c=1`
-- passes through too: nothing here can prove it is a mistake rather than a key
+still pass through untouched. A section that resembles nothing owned, such as
+`a.b.c=1`, passes through too: lsdsk cannot prove it is a mistake rather than a key
 another reader of the same file wants.
+
+## Logging
+
+The `[lib_log_rich]` section configures the log lines lsdsk writes, not its
+reports. These are the keys you are most likely to change:
+
+| Key                     | Default     | Effect                                                              |
+|-------------------------|-------------|---------------------------------------------------------------------|
+| `console_level`         | `INFO`      | Lowest level shown on the console                                   |
+| `console_stream`        | `stderr`    | Where console lines go: `stderr`, `stdout`, `both` or `none`        |
+| `console_format_preset` | `short_loc` | Layout of a console line                                            |
+| `console_theme`         | `dark`      | Colours: `classic`, `dark`, `neon` or `pastel`                      |
+| `backend_level`         | `WARNING`   | Lowest level sent to journald and the Windows Event Log             |
+| `enable_journald`       | `false`     | Send log lines to journald (Linux)                                  |
+| `enable_eventlog`       | `false`     | Send log lines to the Windows Event Log                             |
+| `enable_graylog`        | `false`     | Send log lines to a Graylog server. This opens a network connection |
+| `graylog_endpoint`      | `[]`        | The Graylog host and port                                           |
+
+`lsdsk config --section lib_log_rich` prints every key of the section. The file
+`90-logging.toml`, which `lsdsk config-deploy` writes into `config.d/`, explains
+each one. `lsdsk logdemo` shows what a setting looks like.
 
 ## Profiles
 
